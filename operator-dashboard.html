@@ -389,6 +389,34 @@ button, input, select, textarea { font-family: inherit; }
 .mv-status-btn.active-responding { border-color: var(--amber); color: var(--amber); background: rgba(240,136,62,0.1); }
 .mv-status-btn.active-arrived    { border-color: var(--red);   color: var(--red);   background: rgba(255,77,77,0.1); }
 
+/* ── AUTO-ROUTE SETTING ── */
+.ar-box { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.ar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.ar-row[hidden], .ar-now[hidden], .rb-nav[hidden] { display: none; }
+.ar-select, .ar-km, .ar-step { height: 30px; box-sizing: border-box; background: var(--card); color: #fff; border: 1px solid var(--border); border-radius: 4px; font-size: 12px; font-weight: 600; }
+.ar-select { width: 150px; padding: 0 6px; cursor: pointer; }
+.ar-stepper { display: flex; align-items: center; gap: 4px; width: 150px; }
+.ar-step { width: 30px; flex-shrink: 0; cursor: pointer; font-size: 16px; }
+.ar-km { flex: 1; min-width: 0; text-align: center; }
+.ar-unit { font-size: 11px; color: var(--muted); }
+.ar-status { font-size: 11px; line-height: 1.35; color: var(--muted); }
+.ar-status.held { color: var(--amber); font-weight: 600; }
+.ar-now { width: 100%; min-height: 34px; margin-top: 6px; border: none; border-radius: 4px; cursor: pointer; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; background: #0a6cff; }
+.rb-nav.rb-route { margin-right: 6px; background: #0a6cff; }
+/* tall side panel content scrolls instead of squeezing the Stations list away */
+.right-panel:not([data-pane]) { overflow-x: hidden; overflow-y: auto; }
+.right-panel:not([data-pane]) .panel-section { flex-shrink: 0; }
+.right-panel:not([data-pane]) .panel-section.grow { min-height: 160px; }
+.right-panel[data-pane] { overflow-x: hidden; overflow-y: auto; }
+.right-panel[data-pane] .rp-tabs { position: sticky; top: 0; z-index: 5; background: var(--panel); }
+.right-panel[data-pane] .panel-section.pane-on:not(#my-vehicle-section) { min-height: 150px; }
+
+/* ── MAP STYLE SWITCH (Street / Satellite / Hybrid) ── */
+.map-style { display: flex; gap: 3px; padding: 4px; background: rgba(2,16,29,0.92); border: 1px solid var(--accent-blue); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
+.map-style button { min-height: 32px; padding: 0 10px; cursor: pointer; border: 1px solid transparent; border-radius: 5px; background: none; color: #c9d1d9; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .3px; }
+.map-style button:hover { color: #fff; border-color: var(--border); }
+.map-style button.on { color: #fff; border-color: var(--accent); background: rgba(255,90,54,.22); }
+
 /* ── BLYNK STATUS ── */
 .blynk-status {
     position: absolute; bottom: 10px; left: 10px; z-index: 500;
@@ -595,6 +623,9 @@ body.gps-mobile .blynk-status { bottom: 84px; }
     .mv-title { margin-bottom: 6px; }
     .mv-row { margin-bottom: 3px; font-size: 11px; }
     .mv-status-btn { padding: 5px 2px; font-size: 10px; letter-spacing: 0; }
+    .ar-box { margin-top: 6px; padding-top: 5px; }
+    .ar-row { margin-bottom: 4px; }
+    .ar-select, .ar-stepper { width: 140px; }
     .log-tabs { padding: 5px 6px 0; }
     .log-tab { padding: 4px 2px; font-size: 10px; letter-spacing: 0; }
 
@@ -865,6 +896,26 @@ onAuthStateChanged(auth, async user => {
                     <div class="mv-status-btn" id="mvb-responding">Respond</div>
                     <div class="mv-status-btn" id="mvb-arrived">Arrived</div>
                 </div>
+                <div class="ar-box">
+                    <div class="ar-row">
+                        <label class="mv-key" for="ar-mode">Auto-route</label>
+                        <select class="ar-select" id="ar-mode">
+                            <option value="range">Within range</option>
+                            <option value="manual">Manual only</option>
+                            <option value="always">Any distance</option>
+                        </select>
+                    </div>
+                    <div class="ar-row" id="ar-km-row">
+                        <label class="mv-key" for="ar-km">Range <span class="ar-unit">(km)</span></label>
+                        <div class="ar-stepper">
+                            <button class="ar-step" id="ar-minus" type="button" aria-label="Decrease range">&minus;</button>
+                            <input class="ar-km" id="ar-km" type="number" min="0.5" max="500" step="any" inputmode="decimal"/>
+                            <button class="ar-step" id="ar-plus" type="button" aria-label="Increase range">+</button>
+                        </div>
+                    </div>
+                    <div class="ar-status" id="ar-status" aria-live="polite"></div>
+                    <button class="ar-now" id="ar-now" type="button" hidden>Route now</button>
+                </div>
             </div>
         </div>
 
@@ -978,6 +1029,7 @@ onAuthStateChanged(auth, async user => {
     <div class="rb-title" id="rb-title"></div>
     <div class="rb-addr" id="rb-addr"></div>
     <div class="rb-meta" id="rb-meta"></div>
+    <button class="rb-nav rb-route" id="rb-route" type="button" hidden>Route now</button>
     <button class="rb-nav" id="rb-nav" type="button"><svg class="ico" aria-hidden="true"><use href="#i-locate"/></svg> Show on map</button>
 </div>
 
@@ -1048,10 +1100,6 @@ function slideTo(lat, lng, incidentId, zoom) {
 }
 window.slideTo = slideTo;
 
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
-}).addTo(map);
-
 // Map overlay counter (top-right)
 const mapOverlay = L.control({position:'topright'});
 mapOverlay.onAdd = function() {
@@ -1079,6 +1127,46 @@ window.toggleOverlay = function() {
     mapOverlay.update(...(mapOverlay._last || []));
 };
 mapOverlay.addTo(map);
+
+// ── Map style switch (under the Live Tracking box). The choice is saved in this browser. ──
+(function () {
+    const KEY = 'tulong_map_style';
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+    const esri = (service, zIndex, attribution) => L.tileLayer(`${ESRI}/${service}/MapServer/tile/{z}/{y}/{x}`,
+        { maxZoom: 19, maxNativeZoom: 18, zIndex, attribution });
+    const imagery = () => esri('World_Imagery', 1, 'Imagery &copy; Esri, Maxar, Earthstar Geographics');
+    const STYLES = {
+        street:    { label: 'Street', layer: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                       { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }) },
+        satellite: { label: 'Satellite', layer: L.layerGroup([imagery()]) },
+        hybrid:    { label: 'Hybrid', layer: L.layerGroup([imagery(),             // satellite + roads and place names
+                       esri('Reference/World_Transportation', 2), esri('Reference/World_Boundaries_and_Places', 3)]) },
+    };
+    let current = null;
+    const control = L.control({ position: 'topright' });
+    control.onAdd = function () {
+        const div = L.DomUtil.create('div', 'map-style');
+        div.setAttribute('role', 'group'); div.setAttribute('aria-label', 'Map style');
+        div.innerHTML = Object.entries(STYLES).map(([k, s]) => `<button type="button" data-style="${k}">${s.label}</button>`).join('');
+        L.DomEvent.disableClickPropagation(div);
+        div.addEventListener('click', e => { const btn = e.target.closest('button'); if (btn) setStyle(btn.dataset.style); });
+        return div;
+    };
+    control.addTo(map);
+    function setStyle(name) {
+        if (!Object.prototype.hasOwnProperty.call(STYLES, name)) name = 'street';
+        if (current) map.removeLayer(STYLES[current].layer);
+        STYLES[name].layer.addTo(map); current = name;
+        control.getContainer().querySelectorAll('button').forEach(b => {
+            b.classList.toggle('on', b.dataset.style === name);
+            b.setAttribute('aria-pressed', b.dataset.style === name);
+        });
+        try { localStorage.setItem(KEY, name); } catch (e) {}
+    }
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setStyle(saved || 'street');
+})();
 
 // Station icons: BFP = red-orange border, Volunteer = blue border, Ambulance / rescue = green border
 const fireIcon = L.icon({ iconUrl:"fireStation1.png", iconSize:[28,28], className:"st-icon st-bfp" });
@@ -1458,6 +1546,7 @@ function setOffline(unit) {
     unitStates[unit.id] = { online: false, type: unit.type };
     if (unitMarkers[unit.id]) { map.removeLayer(unitMarkers[unit.id]); delete unitMarkers[unit.id]; }
     clearRoute(unit.id);
+    if (unit.id === myUnitId()) { myRouteHold = null; renderAutoRoute(); }
 }
 
 function updateUnitMarker(id, s) {
@@ -1943,7 +2032,7 @@ window.addEventListener('firestoreReady', () => {
 // FREE AUTO-ROUTING — OSRM (no key) first, OpenRouteService second, straight line last
 // ══════════════════════════════════════════════════════
 const ORS_API_KEY = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6ImVkZDU4ZDhhZGMxMjQwMjU4ZjQzYTE5MjU1Mzk2OTUzIiwiaCI6Im11cm11cjY0In0=';
-let unitRouteLines = {}, unitRouteTarget = {}, unitRouteFrom = {}, unitRouting = {};
+let unitRouteLines = {}, unitRouteTarget = {}, unitRouteFrom = {}, unitRouting = {}, unitRouteGen = {};
 
 function haversineKm(lat1, lon1, lat2, lon2) {
     const R = 6371, r = Math.PI / 180;
@@ -1952,10 +2041,12 @@ function haversineKm(lat1, lon1, lat2, lon2) {
     return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 function clearRoute(unitId) {
+    unitRouteGen[unitId] = (unitRouteGen[unitId] || 0) + 1;      // cancels a route that is still loading
     if (unitRouteLines[unitId]) { map.removeLayer(unitRouteLines[unitId]); delete unitRouteLines[unitId]; }
     delete unitRouteTarget[unitId]; delete unitRouteFrom[unitId];
 }
 function clearRoutesToIncident(incidentId) {
+    if (myRespTarget && myRespTarget.id === incidentId) { resetMyRoute(); hideBannerFor(incidentId); }
     for (const uid in unitRouteTarget) {
         if (unitRouteTarget[uid] && unitRouteTarget[uid].id === incidentId) {
             clearRoute(uid);
@@ -1993,8 +2084,10 @@ async function drawRoute(unitId, from, target) {
     if (unitRouting[unitId]) return null;
     unitRouting[unitId] = true;
     const mine = unitId === myUnitId();
+    const gen = unitRouteGen[unitId] || 0;
     try {
         const r = await fetchRoute(from.lat, from.lon, target.lat, target.lng);
+        if (gen !== (unitRouteGen[unitId] || 0)) return null;     // route was cleared while loading
         const first = !unitRouteLines[unitId];
         const w = mine ? 6 : 4, dash = mine ? null : '8,6';     // my route solid, other units dashed
         let layer, km, mins, approx = false;
@@ -2049,6 +2142,119 @@ function targetForMyUnit(origin) {
 }
 function fmtCoord(t) { return `${t.lat.toFixed(6)}, ${t.lng.toFixed(6)}`; }
 
+// ----- auto-route setting (saved in this browser) -----
+//   range  : draw automatically only when the incident is within X km (straight-line distance)
+//   manual : never draw automatically, only with the "Route now" button
+//   always : draw as soon as the unit is responding, at any distance
+const AR_KEY = 'tulong_auto_route', AR_MIN_KM = 0.5, AR_MAX_KM = 500;
+const clampKm = v => Math.round(Math.min(AR_MAX_KM, Math.max(AR_MIN_KM, v)) * 10) / 10;
+let autoRoute = (function () {
+    const set = { mode: 'range', km: 5 };                       // default: only within 5 km
+    try {
+        const saved = JSON.parse(localStorage.getItem(AR_KEY)) || {};
+        if (['range', 'manual', 'always'].includes(saved.mode)) set.mode = saved.mode;
+        if (Number.isFinite(saved.km)) set.km = clampKm(saved.km);
+    } catch (e) {}
+    return set;
+})();
+let myRespTarget = null;     // the incident my unit is responding to
+let routeEngaged = null;     // {id, by:'auto'|'manual'}: routing was started, so keep it going
+let myRouteHold = null;      // {reason:'far'|'manual'|'nogps', km}: why no route is drawn
+
+// null = go ahead and draw, otherwise the reason to wait
+function routeHoldReason(target, origin) {
+    if (routeEngaged && routeEngaged.id === target.id) return null;
+    const km = origin ? haversineKm(origin.lat, origin.lon, target.lat, target.lng) : null;
+    if (autoRoute.mode === 'manual') return { reason: 'manual', km };
+    if (autoRoute.mode === 'range') {
+        if (km == null) return { reason: 'nogps', km };
+        if (km > autoRoute.km) return { reason: 'far', km };
+    }
+    return null;
+}
+function holdText(h) {
+    const away = h.km == null ? '' : `${h.km.toFixed(1)} km away. `;
+    if (h.reason === 'far') return `${away}Auto-route starts within ${autoRoute.km} km.`;
+    if (h.reason === 'manual') return `${away}Auto-route is off.`;
+    return 'Waiting for GPS to measure the distance.';
+}
+function renderAutoRoute() {
+    $('ar-mode').value = autoRoute.mode;
+    if (document.activeElement !== $('ar-km')) $('ar-km').value = autoRoute.km;
+    $('ar-km-row').hidden = autoRoute.mode !== 'range';
+    const st = $('ar-status');
+    st.classList.toggle('held', !!myRouteHold);
+    st.textContent = myRouteHold ? holdText(myRouteHold)
+        : myRespTarget && unitRouteTarget[myUnitId()] ? 'Route is shown on the map.'
+        : myRespTarget ? 'Getting the route…'
+        : autoRoute.mode === 'range' ? `Route draws by itself only when the incident is within ${autoRoute.km} km (straight line).`
+        : autoRoute.mode === 'manual' ? 'No automatic route. Use Route now while responding.'
+        : 'Route draws as soon as you are responding.';
+    $('ar-now').hidden = !myRouteHold;
+    $('rb-route').hidden = !(myRouteHold && bannerMode === 'responding');
+}
+function resetMyRoute() { myRespTarget = null; routeEngaged = null; myRouteHold = null; renderAutoRoute(); }
+
+// runs on every status update while my unit is responding
+function followMyIncident(me, origin, rising) {
+    const drawn = unitRouteTarget[me];
+    const target = drawn || targetForMyUnit(origin);
+    const changed = (target && target.id) !== (myRespTarget && myRespTarget.id);
+    myRespTarget = target;
+    if (rising || changed || bannerMode === 'dispatched' || bannerMode === 'arrived') showBanner('responding', target);
+    myRouteHold = null;
+    if (drawn) {
+        if (!routeEngaged) routeEngaged = { id: drawn.id, by: 'auto' };
+        const f = unitRouteFrom[me];
+        if (origin && (!f || haversineKm(f[0], f[1], origin.lat, origin.lon) > 0.05)) drawRoute(me, origin, drawn);   // refresh as the unit moves
+    } else if (target) {
+        myRouteHold = routeHoldReason(target, origin);
+        if (myRouteHold) {
+            if (bannerMode === 'responding') setBannerMeta(holdText(myRouteHold));
+        } else {
+            if (!routeEngaged || routeEngaged.id !== target.id) routeEngaged = { id: target.id, by: 'auto' };
+            if (origin) drawRoute(me, origin, target).then(renderAutoRoute);
+        }
+        if (!origin && rising) showToast('warn', 'No GPS fix yet', 'The route needs your location.');
+    }
+    renderAutoRoute();
+}
+// operator asked for the route, whatever the distance
+function routeNow() {
+    const me = myUnitId(), t = myRespTarget; if (!me || !t) return;
+    routeEngaged = { id: t.id, by: 'manual' }; myRouteHold = null;
+    const origin = currentOrigin();
+    if (origin) drawRoute(me, origin, t).then(renderAutoRoute);
+    else showToast('warn', 'No GPS fix yet', 'The route will appear as soon as your location is available.');
+    renderAutoRoute();
+}
+function setAutoRoute(changes) {
+    autoRoute = { ...autoRoute, ...changes };
+    try { localStorage.setItem(AR_KEY, JSON.stringify(autoRoute)); } catch (e) {}
+    const me = myUnitId(), s = me && unitStates[me];
+    if (s && s.online && s.responding) {                         // apply right away to the current call
+        if (routeEngaged && routeEngaged.by === 'auto') routeEngaged = null;
+        const origin = (s.lat && s.lon) ? { lat: s.lat, lon: s.lon } : currentOrigin();
+        if (myRespTarget && routeHoldReason(myRespTarget, origin)) {
+            clearRoute(me);
+            if (bannerMode === 'responding') showBanner('responding', myRespTarget);
+        }
+        followMyIncident(me, origin, false);
+    } else renderAutoRoute();
+}
+$('ar-mode').onchange = e => setAutoRoute({ mode: e.target.value });
+$('ar-km').onchange = e => {
+    const v = parseFloat(e.target.value);
+    if (v > 0) { const km = clampKm(v); e.target.value = km; setAutoRoute({ km }); }
+    else e.target.value = autoRoute.km;                          // empty or invalid: keep the old value
+};
+$('ar-km').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('ar-minus').onclick = () => setAutoRoute({ km: clampKm(Math.ceil(autoRoute.km) - 1) });
+$('ar-plus').onclick  = () => setAutoRoute({ km: clampKm(Math.floor(autoRoute.km) + 1) });
+$('ar-now').onclick = routeNow;
+$('rb-route').onclick = routeNow;
+renderAutoRoute();
+
 // ----- banner -----
 function showBanner(mode, target) {
     bannerMode = mode; bannerTargetId = target ? target.id : null; bannerTarget = target || null;
@@ -2061,6 +2267,7 @@ function showBanner(mode, target) {
     $('rb-meta').textContent = target ? `${target.type === 'fire' ? 'Fire' : target.type === 'med' ? 'Medical' : 'Incident'} · ${fmtCoord(target)}` : '';
     const nav = $('rb-nav');
     nav.style.display = target ? '' : 'none';
+    $('rb-route').hidden = !(myRouteHold && mode === 'responding');
 }
 function setBannerMeta(extra) {
     const m = $('rb-meta'); if (!m || !bannerMode) return;
@@ -2286,27 +2493,32 @@ function unitStateHook(unit, prev, s) {
 
     if (s.responding) {
         const rising = !prev.responding;
-        if (mine && rising) stopAlert();                                  // RESPOND pressed -> alarm off
-        let target = unitRouteTarget[unit.id];
-        if (target && target.id !== 'DISPATCH' && incidentMarkers[target.id] && incidentMarkers[target.id].isResolved) { clearRoute(unit.id); target = null; }
-        if (!target) {
-            target = mine ? targetForMyUnit(origin) : (origin ? (id => id && targetFromIncident(id))(findNearestActiveIncident(origin.lat, origin.lon)) : null);
-            if (mine && (rising || bannerMode !== 'responding')) showBanner('responding', target);
-            if (target && origin) drawRoute(unit.id, origin, target);
-            else if (mine && !origin && rising) showToast('warn', 'No GPS fix yet', 'The route will appear as soon as your location is available.');
-        } else if (origin) {
-            const f = unitRouteFrom[unit.id];
-            if (!f || haversineKm(f[0], f[1], origin.lat, origin.lon) > 0.05) drawRoute(unit.id, origin, target);   // refresh as the unit moves
+        if (mine) {
+            if (rising) stopAlert();                                  // RESPOND pressed -> alarm off
+            const drawn = unitRouteTarget[unit.id];
+            if (drawn && drawn.id !== 'DISPATCH' && incidentMarkers[drawn.id] && incidentMarkers[drawn.id].isResolved) clearRoute(unit.id);
+            followMyIncident(unit.id, origin, rising);                // draws only if the auto-route setting allows it
+        } else {
+            let target = unitRouteTarget[unit.id];
+            if (target && target.id !== 'DISPATCH' && incidentMarkers[target.id] && incidentMarkers[target.id].isResolved) { clearRoute(unit.id); target = null; }
+            if (!target) {
+                target = origin ? (id => id && targetFromIncident(id))(findNearestActiveIncident(origin.lat, origin.lon)) : null;
+                if (target && origin) drawRoute(unit.id, origin, target);
+            } else if (origin) {
+                const f = unitRouteFrom[unit.id];
+                if (!f || haversineKm(f[0], f[1], origin.lat, origin.lon) > 0.05) drawRoute(unit.id, origin, target);   // refresh as the unit moves
+            }
         }
     } else if (prev.responding) {
-        const t = unitRouteTarget[unit.id];
+        const t = unitRouteTarget[unit.id] || (mine ? myRespTarget : null);
         clearRoute(unit.id);
         if (mine) {
+            resetMyRoute();
             if (s.arrived && t) showBanner('arrived', t); else hideBannerFor(null);
         }
     }
     if (mine && s.arrived && !prev.arrived && bannerMode === 'responding') {
-        const t = unitRouteTarget[unit.id] || targetForMyUnit(origin); clearRoute(unit.id); showBanner('arrived', t);
+        const t = unitRouteTarget[unit.id] || myRespTarget || targetForMyUnit(origin); clearRoute(unit.id); resetMyRoute(); showBanner('arrived', t);
     }
 }
 
@@ -2938,7 +3150,7 @@ button, input, select, textarea{ font-family: inherit; }
           <ol>
             <li>Press the <b>RESPOND</b> button on your vehicle&rsquo;s device (ESP32). <b>This is the only thing that stops the alarm.</b></li>
             <li>Optionally tap <b>View location &amp; route</b> to hide the screen and fly the map to the incident. The alarm keeps reminding you until you press RESPOND on the device.</li>
-            <li>A blue route to the incident is drawn automatically, with distance and ETA, and it refreshes as you move.</li>
+            <li>A blue route with distance and ETA is drawn automatically if the incident is within your <b>auto-route range</b> (see My Vehicle), and it refreshes as you move. If it is farther, it starts once you get within range, or tap <b>Route now</b>.</li>
             <li>When you reach the scene, press <b>ARRIVED</b> on the device. The route is cleared and an <i>Arrived</i> banner is shown.</li>
           </ol>
           <div class="help-note warn">The timer turns urgent after <b>80 seconds</b> (the turnout-time target). If there is no response, the alarm gets louder in bursts every minute until RESPOND is pressed.</div>
@@ -2959,12 +3171,21 @@ button, input, select, textarea{ font-family: inherit; }
             <tr><td><span class="help-dot" style="background:#ff4d4d"></span>Arrived</td><td>You are at the scene.</td></tr>
           </table>
           <div class="help-note">The three status boxes only <i>show</i> your state &mdash; you change it with the physical <b>STANDBY / RESPONDING / ARRIVED</b> buttons on your ESP32 device. If your device is off, your unit appears <b>offline</b> and cannot receive routes.</div>
+          <h4>Auto-route setting</h4>
+          <ul>
+            <li><b>Within range</b> (default, 5 km): the route draws by itself only when the incident is within your chosen distance, measured in a straight line.</li>
+            <li><b>Manual only</b>: no route until you tap <b>Route now</b>.</li>
+            <li><b>Any distance</b>: the route draws as soon as you are responding.</li>
+          </ul>
+          <p>The setting is saved in this browser on this device.</p>
           <p>On the map, vehicle pins are <b>red for firetrucks</b> and <b>blue for ambulances</b>; the label color under the pin shows the status (green, orange or red).</p>
         </section>
 
         <section class="help-pane" id="hp-incidents">
           <h3>Incidents on the Map</h3>
           <p class="help-lead">Every active emergency appears on the map as a red (fire) or blue (medical) marker, shared live with the admin.</p>
+          <h4>Map style</h4>
+          <p>Use the <b>Street / Satellite / Hybrid</b> buttons at the top-right of the map. Hybrid is the satellite view with roads and place names. Your choice is saved in this browser.</p>
           <h4>Open an incident</h4>
           <p>Tap or click a marker to open its popup showing the address and controls.</p>
           <ul>
@@ -3036,7 +3257,7 @@ button, input, select, textarea{ font-family: inherit; }
             <tr><th>Problem</th><th>What to check</th></tr>
             <tr><td>No alarm when dispatched</td><td>Tap the sound-enable button, raise your volume, and make sure the tab is open and not muted.</td></tr>
             <tr><td>My unit shows offline</td><td>Check your ESP32 has power and Wi-Fi/data. It reconnects by itself.</td></tr>
-            <tr><td>No route shown</td><td>Press RESPONDING on the device and wait for a GPS fix. If routing is unavailable, a dashed straight line is shown.</td></tr>
+            <tr><td>No route shown</td><td>Press RESPONDING on the device and wait for a GPS fix. Check the auto-route setting in My Vehicle, or tap Route now. If routing is unavailable, a dashed straight line is shown.</td></tr>
             <tr><td>&ldquo;No GPS fix yet&rdquo;</td><td>Move to open sky; the route appears when a location is found.</td></tr>
             <tr><td>Admin cannot see my phone</td><td>Check the bottom bar says <i>Sharing live location</i>; allow location in your browser/phone settings.</td></tr>
             <tr><td>Red sync banner / &ldquo;unit list unavailable&rdquo;</td><td>Check your internet. If it stays, tell the admin so the database permissions can be checked.</td></tr>
