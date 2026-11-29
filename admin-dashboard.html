@@ -142,6 +142,8 @@ h2 {
 .b-arrived    { background: #2d0f0f; color: #ff4d4d; }
 .b-standby    { background: #0f2d1a; color: #27ae60; }
 .b-offline    { background: #1a1a1a; color: #666; }
+.unit-card.s-notready { border-left-color: #c9a227; }
+.b-notready   { background: #33290a; color: #e8c547; }
 .uc-sub  { font-size: 9px; color: #8b949e; margin-top: 3px; }
 /* Blynk status */
 .blynk-bar {
@@ -432,6 +434,11 @@ let UNITS = [];
 // GPS now uses two basic Double datastreams instead of the Location (map pin) datastream:
 // V7 = latitude, V8 = longitude
 const V_STANDBY=4, V_RESPONDING=5, V_ARRIVED=6, V_LOC=7;
+const V_LOGIN=9;   // 1 = the unit's operator is logged in, 0 = logged off (shown as offline)
+// offline -> not ready (logged in, STANDBY not pressed) -> standby (ready) -> responding -> arrived
+const unitStatus = s => !s || !s.online ? 'offline' : s.responding ? 'responding' : s.arrived ? 'arrived' : s.standby ? 'standby' : 'notready';
+const STATUS_TEXT = { offline: 'OFFLINE', notready: 'NOT READY', standby: 'STANDBY', responding: 'RESPONDING', arrived: 'ARRIVED' };
+const STATUS_COLOR = { offline: '#555', notready: '#6b7682', standby: '#27ae60', responding: '#f0883e', arrived: '#ff4d4d' };
 
 // ============================================================
 // OPENROUTESERVICE — auto-routing when a unit presses RESPONDING
@@ -448,9 +455,6 @@ let unitDispatch    = {}; // unitId -> incidentId the dispatcher sent it to (Res
 // MAP INIT — Light tile (no dark mode)
 // ============================================================
 const map = L.map('map').setView([10.3157, 123.8854], 13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
-}).addTo(map);
 
 // Slide the map to a spot; if it's an incident, open its popup once the slide finishes
 function slideTo(lat, lng, incidentId, zoom) {
@@ -515,6 +519,46 @@ infoCounter.update = function() {
         <div class="map-counter-item"><span>${ico('med','c-med')} MEDICAL</span><span class="count-val-yellow">${incidentCounts.med}</span></div>`;
 };
 infoCounter.addTo(map);
+
+// ── Map style switch (under the Live Tracking box). The choice is saved in this browser. ──
+(function () {
+    const KEY = 'tulong_admin_map_style';
+    const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
+    const esri = (service, zIndex, attribution) => L.tileLayer(`${ESRI}/${service}/MapServer/tile/{z}/{y}/{x}`,
+        { maxZoom: 19, maxNativeZoom: 18, zIndex, attribution });
+    const imagery = () => esri('World_Imagery', 1, 'Imagery &copy; Esri, Maxar, Earthstar Geographics');
+    const STYLES = {
+        street:    { label: 'Street', layer: L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                       { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }) },
+        satellite: { label: 'Satellite', layer: L.layerGroup([imagery()]) },
+        hybrid:    { label: 'Hybrid', layer: L.layerGroup([imagery(),             // satellite + roads and place names
+                       esri('Reference/World_Transportation', 2), esri('Reference/World_Boundaries_and_Places', 3)]) },
+    };
+    let current = null;
+    const control = L.control({ position: 'topright' });
+    control.onAdd = function () {
+        const div = L.DomUtil.create('div', 'map-style');
+        div.setAttribute('role', 'group'); div.setAttribute('aria-label', 'Map style');
+        div.innerHTML = Object.entries(STYLES).map(([k, s]) => `<button type="button" data-style="${k}">${s.label}</button>`).join('');
+        L.DomEvent.disableClickPropagation(div);
+        div.addEventListener('click', e => { const btn = e.target.closest('button'); if (btn) setStyle(btn.dataset.style); });
+        return div;
+    };
+    control.addTo(map);
+    function setStyle(name) {
+        if (!Object.prototype.hasOwnProperty.call(STYLES, name)) name = 'street';
+        if (current) map.removeLayer(STYLES[current].layer);
+        STYLES[name].layer.addTo(map); current = name;
+        control.getContainer().querySelectorAll('button').forEach(b => {
+            b.classList.toggle('on', b.dataset.style === name);
+            b.setAttribute('aria-pressed', b.dataset.style === name);
+        });
+        try { localStorage.setItem(KEY, name); } catch (e) {}
+    }
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (e) {}
+    setStyle(saved || 'street');
+})();
 
 async function getAddress(lat,lng) {
     try {
@@ -1117,21 +1161,22 @@ function renderNearPanel() {
         return;
     }
     box.innerHTML = list.map(({u, s, km}) => {
-        const status = s.responding ? 'RESPONDING' : s.arrived ? 'ARRIVED' : 'STANDBY';
+        const status = unitStatus(s), ready = status === 'standby';
         const eta = Math.max(1, Math.round(km / 40 * 60));   // rough ETA at ~40 km/h
         const sent = unitDispatch[u.id] === nearIncidentId;
         return `<div class="near-row">
             <div class="near-info">
-                <div class="near-id">${TYPE_ICON(u.type)} ${escHtml(u.id)} <span class="near-status st-${status.toLowerCase()}">${status}</span></div>
+                <div class="near-id">${TYPE_ICON(u.type)} ${escHtml(u.id)} <span class="near-status st-${status}">${STATUS_TEXT[status]}</span></div>
                 <div class="near-sub">${TYPE_TEXT(u.type)} · ${km.toFixed(1)} km · ~${eta} min</div>
             </div>
-            <button class="near-btn ${sent ? 'sent' : ''}" onclick="respondUnit('${escHtml(u.id)}')">${sent ? ico('check') + ' Sent' : 'Respond'}</button>
+            <button class="near-btn ${sent ? 'sent' : ''}" ${ready ? '' : 'disabled title="Only units on STANDBY can be dispatched"'} onclick="respondUnit('${escHtml(u.id)}')">${sent ? ico('check') + ' Sent' : 'Respond'}</button>
         </div>`;
     }).join('');
 }
 window.respondUnit = async function(unitId) {
     const unit = UNITS.find(u => u.id === unitId);
     if (!unit || !nearIncidentId) return;
+    if (unitStatus(unitStates[unitId]) !== 'standby') { alert(`${unitId} is not ready. Its operator must be logged in and press STANDBY.`); renderNearPanel(); return; }
     unitDispatch[unitId] = nearIncidentId;
     if (!terminalOpen) toggleTerminal();
     const msg = `${unit.id} Respond`;
@@ -1148,8 +1193,8 @@ window.respondUnit = async function(unitId) {
 window.respondNearest = function() {
     const inc = activeIncidentMarkers[nearIncidentId];
     if (!inc) return;
-    const list = nearUnitsFor(inc).filter(x => !x.s.responding);
-    if (list.length === 0) { alert('No available unit within the selected radius.'); return; }
+    const list = nearUnitsFor(inc).filter(x => unitStatus(x.s) === 'standby');
+    if (list.length === 0) { alert('No ready (STANDBY) unit within the selected radius.'); return; }
     respondUnit(list[0].u.id);
 };
 
@@ -1244,14 +1289,19 @@ async function fetchUnit(unit) {
     }
     const unitLabel = `<b>${unit.id}</b> (${TYPE_ICON(unit.type)} ${TYPE_TEXT(unit.type)})`;
 
-    function markOffline() {
+    function markOffline(reason) {
         const prev = prevButtonStates[unit.id] || {};
         // Only announce once — when transitioning from online/unknown to offline
         if (prev.online !== false) {
-            termLog('err', `${unitLabel} is now <b>OFFLINE</b>`);
+            const why = reason === 'loggedout' ? ' &mdash; operator not logged in' : reason === 'nopin' ? ' &mdash; cannot read Blynk pin V9' : '';
+            termLog('err', `${unitLabel} is now <b>OFFLINE</b>${why}`);
             if (!terminalOpen) toggleTerminal();
         }
         prevButtonStates[unit.id] = {...prev, online: false};
+        if (reason === 'loggedout') {                       // next login starts fresh
+            prevButtonStates[unit.id] = {standby: false, responding: false, arrived: false, online: false};
+            delete unitDispatch[unit.id];
+        }
         unitStates[unit.id] = {...(unitStates[unit.id]||{}), online: false, type: unit.type};
         if (unitMarkers[unit.id]) {
             map.removeLayer(unitMarkers[unit.id]);
@@ -1273,6 +1323,11 @@ async function fetchUnit(unit) {
             markOffline();
             return false;
         }
+
+        // The device only counts while its operator is logged in (V9)
+        const loginRes = await fetch(`${BLYNK_BASE}/get?token=${unit.token}&v${V_LOGIN}`);
+        if (!loginRes.ok) { markOffline('nopin'); return false; }
+        if (!(parseFloat((await loginRes.text()).replace(/[\[\]"\s]/g, '')) > 0)) { markOffline('loggedout'); return false; }
 
         // Step 2: Device confirmed ONLINE — fetch pin values (buttons + V7 latitude + V8 longitude)
         const res = await fetch(`${BLYNK_BASE}/get?token=${unit.token}&v${V_STANDBY}&v${V_RESPONDING}&v${V_ARRIVED}&v${V_LOC}`);
@@ -1371,8 +1426,8 @@ async function fetchUnit(unit) {
 
 function updateUnitMarker(id, s) {
     // STANDBY = green (#27ae60), ARRIVED = red (#ff4d4d), RESPONDING = orange (#f0883e)
-    const color      = s.responding ? '#f0883e' : s.arrived ? '#ff4d4d' : '#27ae60';
-    const lbl        = s.responding ? 'RESPONDING' : s.arrived ? 'ARRIVED' : 'STANDBY';
+    const color      = STATUS_COLOR[unitStatus(s)];
+    const lbl        = STATUS_TEXT[unitStatus(s)];
     const img        = s.type==='firetruck' ? 'firetruck.png' : 'AMBULANCE.png';
     const sz         = s.type==='firetruck' ? 25 : 35;
     // Vehicle type pin: FIRETRUCK = red pin, AMBULANCE = blue pin
@@ -1398,11 +1453,11 @@ function renderUnitList() {
     }
     box.innerHTML = UNITS.map(u => {
         const s=unitStates[u.id];
-        const status=!s||!s.online?'offline':s.responding?'responding':s.arrived?'arrived':s.standby?'standby':'offline';
+        const status=unitStatus(s);
         const coords=s&&s.lat&&s.lon?`${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}`:'No GPS fix';
         const click=s&&s.lat&&s.lon?`onclick="map.flyTo([${s.lat},${s.lon}],16)"` :'';
         return `<div class="unit-card s-${status}" ${click}>
-            <div class="uc-row"><span class="uc-id">${u.id}</span><span class="uc-badge b-${status}">${status.toUpperCase()}</span></div>
+            <div class="uc-row"><span class="uc-id">${u.id}</span><span class="uc-badge b-${status}">${STATUS_TEXT[status]}</span></div>
             <div class="uc-sub">${TYPE_ICON(u.type)} ${coords}</div>
         </div>`;
     }).join('');
@@ -1802,6 +1857,15 @@ button[onclick^="deleteIncident"]{background:linear-gradient(45deg,#b3261e,#5c0f
 .st-amb{border:3px solid #2e9e6b;box-shadow:0 0 6px rgba(46,158,107,.8);}
 .st-amb-item{border-left-color:#2e9e6b;}
 .st-amb-popup .leaflet-popup-content-wrapper{border:2px solid #2e9e6b;}
+/* ── MAP STYLE SWITCH (Street / Satellite / Hybrid) ── */
+.map-style { display: flex; gap: 3px; padding: 4px; background: rgba(2,16,29,0.92); border: 1px solid #3d6fa8; border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,0.45); }
+.map-style button { min-height: 32px; padding: 0 10px; cursor: pointer; border: 1px solid transparent; border-radius: 5px; background: none; color: #c9d1d9; font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .3px; }
+.map-style button:hover { color: #fff; border-color: rgba(61,111,168,.55); }
+.map-style button.on { color: #fff; border-color: #ff5a36; background: rgba(255,90,54,.22); }
+
+/* keep the map credits visible above the collapsed command terminal */
+.leaflet-bottom.leaflet-right { margin-bottom: 40px; }
+
 /* ── INCIDENT NOTIFICATIONS (left side, dismissible) ── */
 .alert-container { position: fixed; top: 132px; left: 16px; z-index: 9998; display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-height: calc(100vh - 160px); overflow: hidden; }
 .alert-pop {
@@ -2543,6 +2607,8 @@ body{
 .near-status{font-size:11px;font-weight:700;letter-spacing:.5px;padding:2px 7px;border-radius:10px;}
 .near-status.st-standby{background:#0f2d1a;color:#3bd07a;} .near-status.st-responding{background:#3d2008;color:#f0883e;}
 .near-status.st-arrived{background:#2d0f0f;color:#ff6b6b;}
+.near-status.st-notready{background:#33290a;color:#e8c547;}
+.near-btn:disabled{background:#3a4451;color:#9aa5b1;cursor:not-allowed;filter:none;}
 .near-sub{font-size:13px;color:#b5bfca;margin-top:4px;}
 .near-btn{border:none;border-radius:6px;padding:0 14px;min-height:38px;cursor:pointer;color:#fff;
   font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;
@@ -2977,10 +3043,11 @@ button, input, select, textarea{ font-family: inherit; }
           <p class="help-lead">Every registered vehicle reports its status and GPS location through Blynk, refreshed every 5 seconds.</p>
           <table class="help-table">
             <tr><th>Status</th><th>Marker / badge</th><th>Meaning</th></tr>
-            <tr><td><span class="help-dot" style="background:#27ae60"></span>STANDBY</td><td>Green</td><td>Online and available.</td></tr>
+            <tr><td><span class="help-dot" style="background:#6b7682"></span>NOT READY</td><td>Grey</td><td>Operator logged in but STANDBY not pressed. Cannot be dispatched.</td></tr>
+            <tr><td><span class="help-dot" style="background:#27ae60"></span>STANDBY</td><td>Green</td><td>Ready to go. Only these units can be dispatched.</td></tr>
             <tr><td><span class="help-dot" style="background:#f0883e"></span>RESPONDING</td><td>Orange</td><td>On the way to an incident (route is drawn).</td></tr>
             <tr><td><span class="help-dot" style="background:#ff4d4d"></span>ARRIVED</td><td>Red</td><td>At the scene (route is cleared).</td></tr>
-            <tr><td><span class="help-dot" style="background:#555"></span>OFFLINE</td><td>Greyed in the list</td><td>Device not connected, or no valid token. It is removed from the map.</td></tr>
+            <tr><td><span class="help-dot" style="background:#555"></span>OFFLINE</td><td>Greyed in the list</td><td>Operator not logged in, device not connected, or no valid token. It is removed from the map.</td></tr>
           </table>
           <ul>
             <li><b>Pin colors</b> &mdash; red pin = firetruck, blue pin = ambulance.</li>
@@ -3045,6 +3112,7 @@ button, input, select, textarea{ font-family: inherit; }
             <li>A yellow <b>&asymp;</b> next to a station means its pin is approximate &mdash; verify before relying on it.</li>
             <li>The map search box finds streets inside the Cebu/Mactan coverage area; results outside it are rejected.</li>
             <li>Scroll or pinch to zoom; drag to move around.</li>
+            <li>Use the <b>Street / Satellite / Hybrid</b> buttons on the right of the map to change the map style. Hybrid is the satellite view with roads and place names. Your choice is saved in this browser.</li>
             <li>The <b>Blynk sync</b> bar at the bottom-left shows the time of the last successful unit update (green dot = at least one unit reachable).</li>
           </ul>
         </section>
