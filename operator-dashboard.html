@@ -389,6 +389,14 @@ button, input, select, textarea { font-family: inherit; }
 .mv-status-btn.active-responding { border-color: var(--amber); color: var(--amber); background: rgba(240,136,62,0.1); }
 .mv-status-btn.active-arrived    { border-color: var(--red);   color: var(--red);   background: rgba(255,77,77,0.1); }
 
+.mv-ready { margin-top: 6px; padding: 6px 8px; border-radius: 4px; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: .5px; border: 1px solid var(--border); color: var(--muted); }
+.mv-ready.standby    { border-color: var(--green); color: var(--green); background: rgba(39,174,96,0.1); }
+.mv-ready.notready   { border-color: #c9a227; color: #e8c547; background: rgba(201,162,39,0.12); }
+.mv-ready.responding { border-color: var(--amber); color: var(--amber); }
+.mv-ready.arrived    { border-color: var(--red); color: var(--red); }
+.unit-card.notready  { border-left-color: #c9a227; }
+.badge-notready      { background: rgba(201,162,39,0.15); color: #e8c547; }
+
 /* ── AUTO-ROUTE SETTING ── */
 .ar-box { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
 .ar-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
@@ -773,7 +781,14 @@ window.fsArrayUnion      = arrayUnion;
 
 onAuthStateChanged(auth, async user => {
     // Signed out -> index.html (skipped while the logout button is handling its own redirect)
-    if (!user) { if (!window.isLoggingOut) window.location.href = 'index.html'; return; }
+    if (!user) {
+        if (!window.isLoggingOut) {                     // signed out some other way (another tab, expired session)
+            window.isLoggingOut = true;
+            Promise.resolve(window.releaseDevice && window.releaseDevice()).catch(() => {})
+                .then(() => { window.location.href = 'index.html'; });
+        }
+        return;
+    }
     // start the live data only after the login is confirmed (prevents a dead feed right after logging in)
     if (!window._dataStarted) { window._dataStarted = true; window.dispatchEvent(new Event('firestoreReady')); }
 
@@ -896,6 +911,7 @@ onAuthStateChanged(auth, async user => {
                     <div class="mv-status-btn" id="mvb-responding">Respond</div>
                     <div class="mv-status-btn" id="mvb-arrived">Arrived</div>
                 </div>
+                <div class="mv-ready" id="mv-ready" aria-live="polite">Checking device…</div>
                 <div class="ar-box">
                     <div class="ar-row">
                         <label class="mv-key" for="ar-mode">Auto-route</label>
@@ -1062,6 +1078,50 @@ let UNITS = [];
 // GPS now uses two basic Double datastreams instead of the Location (map pin) datastream:
 // V7 = latitude, V8 = longitude
 const V_STANDBY=4, V_RESPONDING=5, V_ARRIVED=6, V_LAT=7, V_LON=8;
+const V_LOGIN=9;   // 1 = the unit's operator is logged in, 0 = logged off (the device counts as offline)
+
+// offline -> not ready (logged in, STANDBY not pressed) -> standby (ready) -> responding -> arrived
+const unitStatus = s => !s || !s.online ? 'offline' : s.responding ? 'responding' : s.arrived ? 'arrived' : s.standby ? 'standby' : 'notready';
+const STATUS_TEXT = { offline: 'OFFLINE', notready: 'NOT READY', standby: 'STANDBY', responding: 'RESPONDING', arrived: 'ARRIVED' };
+const STATUS_COLOR = { offline: '#555', notready: '#6b7682', standby: '#27ae60', responding: '#f0883e', arrived: '#ff4d4d' };
+
+// ══════════════════════════════════════════════════════
+// DEVICE LOGIN — the ESP32 only counts while its operator is logged in
+// ══════════════════════════════════════════════════════
+let deviceClaimed = false;     // this page has already logged the device in (or found it logged in)
+let deviceClaim = null;        // login request in progress
+function myDeviceToken() {
+    const me = myUnitId(), u = me && UNITS.find(x => x.id === me);
+    return (u && u.token) || (window.myVehicle && window.myVehicle.blynkToken) || '';
+}
+// true = logged in, false = logged off, null = V9 could not be read
+async function readDeviceLogin(token) {
+    const res = await fetch(`${BLYNK_BASE}/get?token=${token}&v${V_LOGIN}`);
+    if (!res.ok) return null;
+    return parseFloat((await res.text()).replace(/[\[\]"\s]/g, '')) > 0;
+}
+// log the device in or off; the three status buttons are always reset, so STANDBY must be pressed again
+async function writeDevice(token, loggedIn) {
+    const abort = new AbortController(), timer = setTimeout(() => abort.abort(), 6000);
+    try {
+        const res = await fetch(`${BLYNK_BASE}/batch/update?token=${token}&v${V_STANDBY}=0&v${V_RESPONDING}=0&v${V_ARRIVED}=0&v${V_LOGIN}=${loggedIn ? 1 : 0}`,
+            { keepalive: true, signal: abort.signal });
+        return res.ok;
+    } catch (e) { return false; }
+    finally { clearTimeout(timer); }
+}
+function claimDevice(token) {
+    if (!deviceClaim && !window.isLoggingOut) {
+        deviceClaim = writeDevice(token, true).then(ok => { if (ok) deviceClaimed = true; }).finally(() => { deviceClaim = null; });
+    }
+    return deviceClaim;
+}
+window.releaseDevice = async function () {
+    await deviceClaim;                                  // never let a pending login land after the logout
+    const token = myDeviceToken();
+    if (token.length < 20) return true;                 // no device linked to this account
+    return writeDevice(token, false);
+};
 
 let unitStates   = {};
 let unitMarkers  = {};
@@ -1496,10 +1556,19 @@ async function fetchUnit(unit) {
         return false;
     }
     try {
+        let login = await readDeviceLogin(unit.token), justClaimed = false;
+        if (unit.id === myUnitId() && login !== null) {
+            if (login) deviceClaimed = true;
+            else if (!deviceClaimed && !window.isLoggingOut) { await claimDevice(unit.token); justClaimed = true; }   // new login
+        }
+
         const connRes  = await fetch(`${BLYNK_BASE}/isHardwareConnected?token=${unit.token}`);
         if (!connRes.ok) { setOffline(unit); return false; }
         const connText = await connRes.text();
         if (connText.toLowerCase().includes('invalid') || connText.trim() !== 'true') { setOffline(unit); return false; }
+
+        // device is powered, but without a logged-in operator it is treated as offline and its buttons are ignored
+        if (login !== true) { setOffline(unit, login === null ? 'nopin' : justClaimed ? 'connecting' : 'loggedout'); return false; }
 
         const res  = await fetch(`${BLYNK_BASE}/get?token=${unit.token}&v${V_STANDBY}&v${V_RESPONDING}&v${V_ARRIVED}&v${V_LAT}&v${V_LON}`);
         if (!res.ok) { setOffline(unit); return false; }
@@ -1541,17 +1610,19 @@ async function fetchUnit(unit) {
     } catch(e) { setOffline(unit); return false; }
 }
 
-function setOffline(unit) {
+function setOffline(unit, reason) {
     if (unitStates[unit.id]?.online !== false) prevStates[unit.id] = {...(prevStates[unit.id]||{}), online: false};
-    unitStates[unit.id] = { online: false, type: unit.type };
+    unitStates[unit.id] = { online: false, type: unit.type, reason };
+    // a logged-off device starts fresh next time
+    if (reason === 'loggedout' || reason === 'connecting') prevStates[unit.id] = { online: false, responding: prevStates[unit.id]?.responding };
     if (unitMarkers[unit.id]) { map.removeLayer(unitMarkers[unit.id]); delete unitMarkers[unit.id]; }
     clearRoute(unit.id);
     if (unit.id === myUnitId()) { myRouteHold = null; renderAutoRoute(); }
 }
 
 function updateUnitMarker(id, s) {
-    const color    = s.responding ? '#f0883e' : s.arrived ? '#ff4d4d' : '#27ae60';
-    const lbl      = s.responding ? 'RESPONDING' : s.arrived ? 'ARRIVED' : 'STANDBY';
+    const color    = STATUS_COLOR[unitStatus(s)];
+    const lbl      = STATUS_TEXT[unitStatus(s)];
     const img      = s.type === 'firetruck' ? 'firetruck.png' : 'AMBULANCE.png';
     const pinColor = s.type === 'firetruck' ? '#ff4d4d' : '#3d6fa8';
     const icon = L.divIcon({ className:'', iconSize:[44,70], iconAnchor:[22,70],
@@ -1584,7 +1655,7 @@ function renderUnitList() {
     }
     el.innerHTML = UNITS.map(u => {
         const s = unitStates[u.id];
-        const status = !s||!s.online ? 'offline' : s.responding?'responding':s.arrived?'arrived':s.standby?'standby':'offline';
+        const status = unitStatus(s);
         const coords = s&&s.lat&&s.lon ? `${s.lat.toFixed(5)}, ${s.lon.toFixed(5)}` : 'No GPS fix';
         const fly    = s&&s.lat&&s.lon ? `onclick="map.flyTo([${s.lat},${s.lon}],16)"` : '';
         if (s?.online) online++;
@@ -1592,7 +1663,7 @@ function renderUnitList() {
         return `<div class="unit-card ${status}" ${fly}>
             <div class="uc-top">
                 <span class="uc-id">${u.id}</span>
-                <span class="uc-badge ${badgeClass}">${status.toUpperCase()}</span>
+                <span class="uc-badge ${badgeClass}">${STATUS_TEXT[status]}</span>
             </div>
             <div class="uc-type">${TYPE_ICON(u.type)} ${TYPE_TEXT(u.type)}</div>
             <div class="uc-gps">${coords}</div>
@@ -1634,6 +1705,18 @@ function updateMyVehiclePanel() {
         btn.className = 'mv-status-btn';
         if (s?.online && s?.[k]) btn.classList.add(`active-${k}`);
     });
+
+    const status = unitStatus(s), ready = document.getElementById('mv-ready');
+    ready.className = `mv-ready ${status}`;
+    ready.textContent = !s ? 'Checking device…'
+        : status === 'standby' ? 'READY TO GO'
+        : status === 'notready' ? 'NOT READY · Press STANDBY on your device'
+        : status === 'responding' ? 'RESPONDING'
+        : status === 'arrived' ? 'ARRIVED'
+        : s.reason === 'nopin' ? 'OFFLINE · Cannot read Blynk pin V9'
+        : s.reason === 'connecting' ? 'Logging your device in…'
+        : s.reason === 'loggedout' ? (deviceClaimed ? 'OFFLINE · Device was logged off. Reload this page' : 'Logging your device in…')
+        : 'OFFLINE · Check your device power and internet';
 }
 
 // ══════════════════════════════════════════════════════
@@ -1750,19 +1833,23 @@ window.addEventListener('userReady', () => {
 // LOGOUT — signs out, then goes to index.html
 // (window.isLoggingOut stops the auth listener from redirecting first)
 // ══════════════════════════════════════════════════════
-window.confirmLogout = function() {
-    if (confirm('Confirm logout from T.U.L.O.N.G. Operator Dashboard?')) {
-        window.isLoggingOut = true;
-        if (window._fbSignOut) {
-            // mark this phone as no longer sharing before the session ends
-            Promise.resolve(window.stopGpsSharing && window.stopGpsSharing())
-                .catch(() => {})
-                .then(() => window._fbSignOut())
-                .then(() => { window.location.href = 'index.html'; })
-                .catch(e => { window.isLoggingOut = false; console.error(e); });
-        } else {
-            window.location.href = 'index.html';
-        }
+window.confirmLogout = async function() {
+    const me = myUnitId(), busy = me && unitStates[me]?.responding ? '\n\nYour unit is still RESPONDING.' : '';
+    if (!confirm('Confirm logout from T.U.L.O.N.G. Operator Dashboard?\nYour device will go offline.' + busy)) return;
+    window.isLoggingOut = true;
+    const off = await window.releaseDevice().catch(() => false);          // log the device off first
+    if (!off && !confirm('Your device could not be switched offline (check the internet connection). It may still show as online.\n\nLog out anyway?')) {
+        window.isLoggingOut = false; return;
+    }
+    if (window._fbSignOut) {
+        // mark this phone as no longer sharing before the session ends
+        Promise.resolve(window.stopGpsSharing && window.stopGpsSharing())
+            .catch(() => {})
+            .then(() => window._fbSignOut())
+            .then(() => { window.location.href = 'index.html'; })
+            .catch(e => { window.isLoggingOut = false; deviceClaimed = false; console.error(e); });
+    } else {
+        window.location.href = 'index.html';
     }
 };
 
@@ -2411,7 +2498,8 @@ function showOverlay() {
     overlayShown = true;
     dspStartedAt = Date.now(); tickDispatchTimer();
     clearInterval(dspTimerT); dspTimerT = setInterval(tickDispatchTimer, 1000);
-    $('dsp-hint-text').textContent = 'Press RESPOND on your device to accept this call';
+    $('dsp-hint-text').textContent = unitStatus(unitStates[myUnitId()]) === 'notready'
+        ? 'Press STANDBY, then RESPOND on your device' : 'Press RESPOND on your device to accept this call';
     renderDispatch();
     $('emg-overlay').classList.add('show');
 }
@@ -3166,11 +3254,13 @@ button, input, select, textarea{ font-family: inherit; }
             <tr><th>Item</th><th>Meaning</th></tr>
             <tr><td>Unit ID / Type / Station</td><td>Your registered vehicle (set by the admin).</td></tr>
             <tr><td>GPS</td><td>Your unit&rsquo;s coordinates, or <i>No Fix</i> if the GPS has no signal yet.</td></tr>
-            <tr><td><span class="help-dot" style="background:#27ae60"></span>Standby</td><td>Online and available.</td></tr>
+            <tr><td><span class="help-dot" style="background:#6b7682"></span>Not ready</td><td>Logged in, but STANDBY has not been pressed yet. You cannot be dispatched.</td></tr>
+            <tr><td><span class="help-dot" style="background:#27ae60"></span>Standby</td><td>Ready to go.</td></tr>
             <tr><td><span class="help-dot" style="background:#f0883e"></span>Respond</td><td>You are on the way to an incident.</td></tr>
             <tr><td><span class="help-dot" style="background:#ff4d4d"></span>Arrived</td><td>You are at the scene.</td></tr>
           </table>
           <div class="help-note">The three status boxes only <i>show</i> your state &mdash; you change it with the physical <b>STANDBY / RESPONDING / ARRIVED</b> buttons on your ESP32 device. If your device is off, your unit appears <b>offline</b> and cannot receive routes.</div>
+          <div class="help-note warn">Your device works only while you are logged in. After logging in, press <b>STANDBY</b> to become ready. <b>Logout</b> takes the device offline. Closing the browser without logging out does not.</div>
           <h4>Auto-route setting</h4>
           <ul>
             <li><b>Within range</b> (default, 5 km): the route draws by itself only when the incident is within your chosen distance, measured in a straight line.</li>
