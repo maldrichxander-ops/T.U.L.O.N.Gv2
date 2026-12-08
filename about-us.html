@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T.U.L.O.N.G. | About Us</title>
+    <link rel="canonical" href="https://tulong.services/about-us">
+    <meta name="description" content="About T.U.L.O.N.G. (Tactical Unit Locator &amp; Operations Network Grid): a real-time grid built to bridge the last-mile gap in community emergency response in Cebu City.">
+    <meta name="theme-color" content="#02101D">
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+    <link rel="shortcut icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/tulonglogo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- fonts unchanged from the original About Us page -->
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="assets/img/hero-poster.jpg">
+    <link rel="stylesheet" href="assets/css/about-us.css">
+</head>
+<body class="is-loading">
+
+<!-- ═════════ LOADER ═════════ -->
+<div class="loader" id="loader" aria-hidden="true">
+    <div class="loader__top">
+        <img class="loader__logo" src="/tulonglogo.png" alt="" onerror="this.style.display='none'">
+        <span class="loader__count"><span id="loaderCount">000</span><i>%</i></span>
+    </div>
+    <div class="loader__stage">
+        <img class="loader__box" src="assets/img/rpi-poster.webp" alt="">
+        <div class="loader__words" id="loaderWords"></div>
+    </div>
+    <div class="loader__bottom"><span>[ T.U.L.O.N.G. ]</span><span>Cebu City</span></div>
+    <div class="loader__bar"><i id="loaderBar"></i></div>
+</div>
+
+<div class="progress" id="progress"></div>
+<div class="glow" id="glow"></div>
+<img class="bg-img" src="/background.jpg" alt="" onerror="this.style.display='none'">
+<div class="bg-overlay"></div>
+<div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Play Full Video <i>[00:24]</i></span></div>
+
+<!-- ═════════ HEADER ═════════ -->
+<header class="hdr" id="hdr">
+    <div class="hdr__in">
+        <a class="hdr__brand" href="/" aria-label="T.U.L.O.N.G. home">
+            <img src="/tulonglogo.png" alt="T.U.L.O.N.G. Logo" onerror="this.style.display='none'">
+            <span>T.U.L.O.N.G.</span>
+        </a>
+        <nav class="hdr__nav" aria-label="Page sections">
+            <a href="#product" data-scramble><i>[01]</i><b>Product</b></a>
+            <a href="#how" data-scramble><i>[02]</i><b>How it works</b></a>
+            <a href="#mission" data-scramble><i>[03]</i><b>Mission</b></a>
+            <a href="#team" data-scramble><i>[04]</i><b>Team</b></a>
+        </nav>
+        <button class="hdr__menu" id="menuBtn" aria-expanded="false" aria-controls="menu"><i>[<u>+</u>]</i><b>Menu</b></button>
+    </div>
+</header>
+
+<div class="menu" id="menu" aria-hidden="true">
+    <div class="menu__in">
+        <p class="lbl">[ Index ]</p>
+        <nav class="menu__nav">
+            <a href="#product"><i>[01]</i><b>Product</b></a>
+            <a href="#how"><i>[02]</i><b>How it works</b></a>
+            <a href="#mission"><i>[03]</i><b>Mission</b></a>
+            <a href="#team"><i>[04]</i><b>Team</b></a>
+            <a href="#faq"><i>[05]</i><b>FAQ</b></a>
+        </nav>
+        <a href="/" class="btn btn--solid"><span class="btn__t" data-t="Return to Login Page">Return to Login Page</span></a>
+    </div>
+</div>
+
+<div class="dock" id="dock">
+    <span class="dock__scroll">[ scroll ]</span>
+    <a href="/" class="btn btn--light"><span class="btn__t" data-t="Return to Login Page">Return to Login Page</span></a>
+</div>
+
+<!-- ═════════ VIDEO MODAL ═════════ -->
+<div class="vmodal" id="vmodal" role="dialog" aria-modal="true" aria-label="T.U.L.O.N.G. RPi Box build video" aria-hidden="true">
+    <div class="vmodal__veil" data-close></div>
+    <div class="vmodal__box">
+        <button class="vmodal__close" data-close><i>[X]</i><b>Close</b></button>
+        <video id="vmodalVideo" playsinline controls preload="none" poster="assets/img/hero-poster.jpg"></video>
+        <p class="vmodal__cap"><span>[ Build log ]</span> RPi Box assembly &mdash; a made-up walkthrough of how the unit comes together.</p>
+    </div>
+</div>
+
+<main>
+    <!-- ═════════ 1 · HERO (video) ═════════ -->
+    <section class="hero" id="top">
+        <div class="hero__cover" id="heroCover">
+            <video class="hero__video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-poster.jpg">
+                <source src="assets/video/rpi-build-hero.webm" type="video/webm">
+                <source src="assets/video/rpi-build-hero.mp4" type="video/mp4">
+            </video>
+            <div class="hero__shade"></div>
+            <div class="hero__grain"></div>
+        </div>
+        <div class="hero__inner">
+            <div class="hero__copy">
+                <p class="badge hero__a" style="--i:0">Classified: Project TULONG</p>
+                <h1 class="hero__title" aria-label="T.U.L.O.N.G."><span class="hero__line"><span data-split-chars>T.U.L.O.N.G.</span></span></h1>
+                <p class="hero__sub hero__a" style="--i:2">Tactical Unit Locator &amp; Operations Network Grid</p>
+            </div>
+            <div class="hero__side hero__a" style="--i:3">
+                <p class="hero__step" id="heroStep" aria-live="off"><span>[ 01 / 06 ]</span><b>Base plate</b></p>
+                <button class="hero__play" id="playBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>Play full video</span><i>[00:24]</i></button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 2 · TICKER ═════════ -->
+    <div class="ticker" aria-hidden="true">
+        <div class="ticker__track">
+            <span>Alarm</span><i>&#9679;</i><span class="o">Locate</span><i>&#9679;</i><span>Respond</span><i>&#9679;</i><span class="o">Reach</span><i>&#9679;</i>
+            <span>Alarm</span><i>&#9679;</i><span class="o">Locate</span><i>&#9679;</i><span>Respond</span><i>&#9679;</i><span class="o">Reach</span><i>&#9679;</i>
+            <span>Alarm</span><i>&#9679;</i><span class="o">Locate</span><i>&#9679;</i><span>Respond</span><i>&#9679;</i><span class="o">Reach</span><i>&#9679;</i>
+            <span>Alarm</span><i>&#9679;</i><span class="o">Locate</span><i>&#9679;</i><span>Respond</span><i>&#9679;</i><span class="o">Reach</span><i>&#9679;</i>
+        </div>
+    </div>
+
+    <!-- ═════════ 3 · PRODUCT SHOWCASE (3D) ═════════ -->
+    <section class="show" id="product">
+        <div class="wrap">
+            <header class="show__head">
+                <p class="idx reveal"><i>[01]</i> The product</p>
+                <h2 class="t-xl split">Precision in <em>every layer</em></h2>
+                <p class="show__desc reveal" style="--d:.15s">The RPi Box is the hardware end of the T.U.L.O.N.G. grid &mdash; a Raspberry Pi, a touchscreen and three coloured buttons, built into a purpose-made enclosure. Pick a layer to see what it does.</p>
+            </header>
+
+            <div class="show__stage stage" id="stage" data-phase="assembled">
+                <div class="show__bg" aria-hidden="true">
+                    <svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="currentColor" stroke-width="1">
+                        <circle cx="400" cy="400" r="120"/><circle cx="400" cy="400" r="200"/><circle cx="400" cy="400" r="290"/><circle cx="400" cy="400" r="390"/>
+                        <path d="M400 0V800M0 400H800M117 117 683 683M683 117 117 683" stroke-dasharray="3 9"/></g></svg>
+                </div>
+                <div class="stage-glow"></div>
+                <div class="stage-floor"><i></i><i></i><i></i></div>
+                <div class="stage-hud"><span class="stage-tag"><span id="tagtxt">Assembled</span></span><b></b><b></b><b></b><b></b></div>
+                <div class="stage-load">Loading 3D model</div>
+                <img class="stage-poster" alt="T.U.L.O.N.G. RPi Box" decoding="async" src="assets/img/rpi-poster.webp">
+                <iframe id="rpi3d" title="T.U.L.O.N.G. RPi Box 3D model" tabindex="-1" allowtransparency="true" scrolling="no"></iframe>
+
+                <!-- hotspots -->
+                <button class="hot hot--l1" data-spec="0" type="button"><span class="hot__i">[<u>+</u>]</span><span class="hot__n">01</span><span class="hot__l">Touchscreen</span></button>
+                <button class="hot hot--l2" data-spec="1" type="button"><span class="hot__i">[<u>+</u>]</span><span class="hot__n">02</span><span class="hot__l">Status buttons</span></button>
+                <button class="hot hot--l3" data-spec="2" type="button"><span class="hot__i">[<u>+</u>]</span><span class="hot__n">03</span><span class="hot__l">Raspberry Pi</span></button>
+                <button class="hot hot--r1" data-spec="3" type="button"><span class="hot__i">[<u>+</u>]</span><span class="hot__n">04</span><span class="hot__l">Enclosure shell</span></button>
+                <button class="hot hot--r2" data-spec="4" type="button"><span class="hot__i">[<u>+</u>]</span><span class="hot__n">05</span><span class="hot__l">Base plate</span></button>
+                <button class="hot hot--r3" data-spec="5" type="button"><span class="hot__i">[<u>+</u>]</span><span class="hot__n">06</span><span class="hot__l">Power &amp; I/O</span></button>
+
+                <!-- specs panel -->
+                <aside class="specs" id="specs" aria-hidden="true" aria-label="Specs">
+                    <div class="specs__veil" data-specs-close></div>
+                    <div class="specs__box">
+                        <div class="specs__head">
+                            <span class="lbl">[ Specs ]</span>
+                            <button class="x" type="button" data-specs-close><i>[<u>&ndash;</u>]</i><b>Close</b></button>
+                        </div>
+                        <div class="specs__body">
+                            <article class="spec" data-i="0"><p class="spec__n">[ 01 / 06 ]</p><h3>Touchscreen</h3><p>The operator interface of the unit. The display sits on a sloped deck and is held by a screen bracket, so it faces the person using it at a natural reading angle.</p></article>
+                            <article class="spec" data-i="1"><p class="spec__n">[ 02 / 06 ]</p><h3>Status buttons</h3><p>Three physical buttons &mdash; green, yellow and red &mdash; sit on the front deck beneath the screen. They give a direct, tactile input that does not depend on the touchscreen.</p></article>
+                            <article class="spec" data-i="2"><p class="spec__n">[ 03 / 06 ]</p><h3>Raspberry Pi</h3><p>The brain of the unit. A Raspberry Pi board is fastened to the base plate with four M2.5 screws, with its USB and Ethernet ports exposed on the side of the enclosure.</p></article>
+                            <article class="spec" data-i="3"><p class="spec__n">[ 04 / 06 ]</p><h3>Enclosure shell</h3><p>A sloped-deck enclosure that houses the board and carries the screen, the buttons and the power switch. Its open side rails keep the unit easy to pick up and place.</p></article>
+                            <article class="spec" data-i="4"><p class="spec__n">[ 05 / 06 ]</p><h3>Base plate</h3><p>A flat base plate closes the unit from below. Three M3 screws hold the whole stack together, so the unit can be opened up for service without special tools.</p></article>
+                            <article class="spec" data-i="5"><p class="spec__n">[ 06 / 06 ]</p><h3>Power &amp; I/O</h3><p>A rear power switch and a DC 12V input feed the unit, while USB and Ethernet connect it to the rest of the grid.</p></article>
+                        </div>
+                        <div class="specs__ctrl">
+                            <button class="btn btn--light" type="button" id="specPrev"><span class="btn__t" data-t="Show Previous">Show Previous</span></button>
+                            <button class="btn btn--light" type="button" id="specNext"><span class="btn__t" data-t="Show Next">Show Next</span></button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+            <p class="show__note"><span class="live-dot"></span> Live 3D model &mdash; it assembles and explodes on a loop</p>
+        </div>
+    </section>
+
+    <!-- ═════════ 4 · HOW IT WORKS (sticky list) ═════════ -->
+    <section class="how" id="how">
+        <div class="wrap">
+            <header class="sec-head">
+                <p class="idx reveal"><i>[02]</i> From alarm to arrival</p>
+                <h2 class="t-xl split">How the grid <em>works</em></h2>
+                <p class="sec-sub reveal" style="--d:.15s">Three moves that turn a raw alarm into a coordinated response.</p>
+            </header>
+
+            <ol class="steps">
+                <li class="step" data-step>
+                    <div class="step__txt">
+                        <p class="step__n">[ 01 ]</p>
+                        <h3>Alarm received</h3>
+                        <p>An incident is reported and instantly placed on the grid with its exact location.</p>
+                    </div>
+                    <div class="step__vis"><div class="vis vis--radar" aria-hidden="true">
+                        <div class="radar"><span class="blip" style="left:62%;top:30%;animation-delay:.6s"></span><span class="blip" style="left:30%;top:58%;animation-delay:2.4s"></span><span class="blip" style="left:70%;top:68%;animation-delay:4.1s"></span><span class="blip" style="left:44%;top:22%;animation-delay:5.2s"></span></div>
+                        <span class="vis__tag">[ Alarm ]</span>
+                    </div></div>
+                </li>
+                <li class="step" data-step>
+                    <div class="step__txt">
+                        <p class="step__n">[ 02 ]</p>
+                        <h3>Units located</h3>
+                        <p>The nearest available responders are identified and tracked in real time.</p>
+                    </div>
+                    <div class="step__vis"><div class="vis vis--map" aria-hidden="true">
+                        <svg viewBox="0 0 580 400">
+                            <g class="street"><path d="M0 70H580M0 150H580M0 230H580M0 310H580"/><path d="M90 0V400M200 0V400M310 0V400M420 0V400M520 0V400"/></g>
+                            <circle class="pin-ring" cx="310" cy="190" r="8"/><circle cx="310" cy="190" r="8" fill="#ff5a36"/>
+                            <g class="unit-dot" style="--dl:0s"><circle cx="150" cy="110" r="6"/></g>
+                            <g class="unit-dot is-near" style="--dl:.8s"><circle cx="390" cy="250" r="6"/></g>
+                            <g class="unit-dot" style="--dl:1.6s"><circle cx="460" cy="90" r="6"/></g>
+                            <g class="unit-dot" style="--dl:2.4s"><circle cx="120" cy="300" r="6"/></g>
+                            <path class="near-line" d="M390 250 L310 190"/>
+                            <text class="map-label" x="330" y="168">INCIDENT</text><text class="map-label near" x="406" y="278">NEAREST UNIT</text>
+                        </svg>
+                        <span class="vis__tag">[ Locate ]</span>
+                    </div></div>
+                </li>
+                <li class="step" data-step>
+                    <div class="step__txt">
+                        <p class="step__n">[ 03 ]</p>
+                        <h3>Help arrives</h3>
+                        <p>Live route data guides the team through the last mile, straight to the scene.</p>
+                    </div>
+                    <div class="step__vis"><div class="vis vis--route" aria-hidden="true">
+                        <svg viewBox="0 0 580 270">
+                            <defs><linearGradient id="routeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5a36"/><stop offset="1" stop-color="#3d6fa8"/></linearGradient></defs>
+                            <g class="street"><path d="M0 60H580M0 130H580M0 200H580M0 250H580"/><path d="M90 0V270M190 0V270M300 0V270M400 0V270M500 0V270"/></g>
+                            <path class="route-base" d="M60 210 C 150 210, 150 120, 240 120 S 340 60, 430 60 S 470 130, 520 110"/>
+                            <path class="route-live" d="M60 210 C 150 210, 150 120, 240 120 S 340 60, 430 60 S 470 130, 520 110"/>
+                            <circle class="pin-ring" cx="60" cy="210" r="7"/><circle cx="60" cy="210" r="7" fill="#ff5a36"/>
+                            <circle cx="520" cy="110" r="9" fill="none" stroke="#3d6fa8" stroke-width="3"/><circle cx="520" cy="110" r="3.5" fill="#3d6fa8"/>
+                            <circle class="unit" r="6" fill="#fff" stroke="#ff5a36" stroke-width="3"/>
+                            <text class="route-label" x="60" y="240" text-anchor="middle">ALARM</text><text class="route-label" x="520" y="140" text-anchor="middle">SCENE</text>
+                        </svg>
+                        <span class="vis__tag">[ Reach ]</span>
+                        <div class="route-caption"><span><b>Alarm received</b></span><span><b>The last mile</b> &mdash; tracked live</span></div>
+                    </div></div>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ═════════ 5 · MISSION ═════════ -->
+    <section class="mission" id="mission">
+        <div class="mission__bg" aria-hidden="true"><div class="mission__img" id="missionImg"></div><div class="mission__shade"></div></div>
+        <div class="wrap">
+            <p class="idx reveal"><i>[03]</i> The mission</p>
+            <h2 class="mission__title split"><strong>Tactical Unit Locator &amp; Operations Network Grid</strong> was developed to revolutionize community-level emergency response within <em>Cebu City.</em></h2>
+
+            <div class="mission__cols">
+                <p class="reveal">Traditional dispatch systems often struggle with the &ldquo;last mile&rdquo;&mdash;the critical gap between receiving an alarm and the arrival of responders in dense urban environments. Our grid provides real-time tactical data to bridge this gap, ensuring that help arrives exactly where it is needed, without delay.</p>
+                <p class="reveal" style="--d:.12s">This system is built and maintained by the <strong class="hl">T.U.L.O.N.G.</strong> team and is dedicated to the safety of our local community through technical innovation and research.</p>
+            </div>
+
+            <div class="dict">
+                <article class="dict__item reveal">
+                    <header><b>Tulong</b><span>[ help ]</span></header>
+                    <p class="dict__pron">/tuˈlɔŋ/ &middot; Noun</p>
+                    <p><em>Filipino meaning:</em> Help; assistance; aid given to someone in need.</p>
+                    <p><em>For us:</em> The first thing a community needs when something goes wrong &mdash; and the last mile it has to travel to arrive.</p>
+                </article>
+                <article class="dict__item reveal" style="--d:.12s">
+                    <header><b>Grid</b><span>[ the network ]</span></header>
+                    <p class="dict__pron">/ɡrɪd/ &middot; Noun</p>
+                    <p><em>English meaning:</em> A network of lines that cross to form a pattern; a system of connected points.</p>
+                    <p><em>For us:</em> One live map where every unit, every incident and every street is connected.</p>
+                </article>
+            </div>
+
+            <div class="stats" aria-label="The grid at a glance">
+                <div class="stat reveal"><i>[01]</i><b>24<u>/</u>7</b><span>Always watching</span></div>
+                <div class="stat reveal" style="--d:.08s"><i>[02]</i><b><s class="live-dot"></s>LIVE</b><span>Unit tracking</span></div>
+                <div class="stat reveal" style="--d:.16s"><i>[03]</i><b>1</b><span>Unified grid</span></div>
+                <div class="stat reveal" style="--d:.24s"><i>[04]</i><b>0</b><span>Gap in the last mile</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 6 · VISION ═════════ -->
+    <section class="vision">
+        <div class="vision__rays" aria-hidden="true"></div>
+        <div class="wrap reveal">
+            <p class="idx idx--c"><i>[ — ]</i> Our vision</p>
+            <div class="rotor" aria-label="Locate. Respond. Reach."><div class="rotor__track"><span>Locate.</span><span>Respond.</span><span>Reach.</span><span>Locate.</span></div></div>
+            <p class="sec-sub">One grid that sees every unit, every incident, and every street &mdash; so no call for help is ever answered late.</p>
+        </div>
+    </section>
+
+    <!-- ═════════ 7 · VALUES ═════════ -->
+    <section class="values-sec">
+        <div class="wrap">
+            <header class="sec-head">
+                <p class="idx reveal"><i>[ — ]</i> What drives us</p>
+                <h2 class="t-xl split">Built on <em>three promises</em></h2>
+            </header>
+            <div class="values">
+                <article class="value reveal"><i>[01]</i><div class="ico"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Speed</h3><p>Real-time data so responders spend less time searching and more time saving.</p></article>
+                <article class="value reveal" style="--d:.1s"><i>[02]</i><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg></div><h3>Precision</h3><p>Every unit and every incident pinned to the map, down to the street.</p></article>
+                <article class="value reveal" style="--d:.2s"><i>[03]</i><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/></svg></div><h3>Community</h3><p>Built by <b class="hl">T.U.L.O.N.G.</b> for the neighbours we serve &mdash; safety that starts at the barangay.</p></article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 8 · QUOTE MARQUEE ═════════ -->
+    <section class="quote" aria-label="T.U.L.O.N.G. team">
+        <div class="quote__row" aria-hidden="true"><div class="quote__track">
+            <span>Built by <em>T.U.L.O.N.G.</em></span><i>&#9679;</i><span class="out">Driven by purpose</span><i>&#9679;</i>
+            <span>Built by <em>T.U.L.O.N.G.</em></span><i>&#9679;</i><span class="out">Driven by purpose</span><i>&#9679;</i>
+            <span>Built by <em>T.U.L.O.N.G.</em></span><i>&#9679;</i><span class="out">Driven by purpose</span><i>&#9679;</i>
+        </div></div>
+        <p class="quote__sr">Built by T.U.L.O.N.G. Driven by purpose.</p>
+    </section>
+
+    <!-- ═════════ 9 · GALLERY (stills from the build video) ═════════ -->
+    <section class="gal">
+        <div class="wrap">
+            <header class="sec-head">
+                <p class="idx reveal"><i>[ — ]</i> From the bench</p>
+                <h2 class="t-xl split">Made <em>layer by layer</em></h2>
+            </header>
+            <div class="gal__grid">
+                <figure class="gal__item reveal" data-par="40"><div class="gal__img"><img src="assets/img/build-01.jpg" alt="Base plate with M3 base screws" loading="lazy" width="900" height="1100"></div><figcaption><i>[01]</i> Base plate</figcaption></figure>
+                <figure class="gal__item gal__item--mid reveal" style="--d:.1s" data-par="-30"><div class="gal__img"><img src="assets/img/build-02.jpg" alt="Raspberry Pi board seated on the base plate" loading="lazy" width="900" height="1100"></div><figcaption><i>[02]</i> Raspberry Pi board</figcaption></figure>
+                <figure class="gal__item reveal" style="--d:.2s" data-par="30"><div class="gal__img"><img src="assets/img/build-03.jpg" alt="Finished RPi Box with touchscreen and three buttons" loading="lazy" width="900" height="1100"></div><figcaption><i>[03]</i> Ready for the grid</figcaption></figure>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 10 · TEAM ═════════ -->
+    <section class="team" id="team">
+        <div class="aurora a" aria-hidden="true"></div><div class="aurora b" aria-hidden="true"></div>
+        <div class="team__in">
+            <header class="sec-head sec-head--c">
+                <p class="idx idx--c reveal"><i>[04]</i> The people behind the grid</p>
+                <h2 class="t-xl split">Team behind <em>TULONG</em></h2>
+                <p class="sec-sub reveal" style="--d:.15s">The people working together to keep the last mile connected.</p>
+            </header>
+
+            <!-- Photos: member0.jpg ... member9.jpg in the site root (same folder as index.html) -->
+            <div class="guide">
+                <div class="rule-label reveal">Guided By</div>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member0.jpg" alt="TULONG team member 0" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+            </div>
+
+            <div class="rule-label plain team-label reveal">The Team</div>
+            <div class="gallery">
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member1.jpg" alt="TULONG team member 1" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member2.jpg" alt="TULONG team member 2" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member3.jpg" alt="TULONG team member 3" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member4.jpg" alt="TULONG team member 4" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member5.jpg" alt="TULONG team member 5" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member6.jpg" alt="TULONG team member 6" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member7.jpg" alt="TULONG team member 7" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member8.jpg" alt="TULONG team member 8" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member9.jpg" alt="TULONG team member 9" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 11 · FAQ ═════════ -->
+    <section class="faq" id="faq">
+        <div class="wrap faq__wrap">
+            <header class="sec-head">
+                <p class="idx reveal"><i>[05]</i> FAQ</p>
+                <h2 class="t-xl split">Frequently <em>asked questions</em></h2>
+            </header>
+            <div class="faq__list">
+                <div class="qa reveal"><button class="qa__q" type="button" aria-expanded="false"><i>[01]</i><span>What does T.U.L.O.N.G. stand for?</span><u>+</u></button><div class="qa__a"><div><p>Tactical Unit Locator &amp; Operations Network Grid &mdash; a real-time grid built to bridge the last-mile gap in community emergency response in Cebu City.</p></div></div></div>
+                <div class="qa reveal"><button class="qa__q" type="button" aria-expanded="false"><i>[02]</i><span>What is the &ldquo;last mile&rdquo;?</span><u>+</u></button><div class="qa__a"><div><p>The critical gap between receiving an alarm and the arrival of responders in dense urban environments. The grid provides real-time tactical data to close it.</p></div></div></div>
+                <div class="qa reveal"><button class="qa__q" type="button" aria-expanded="false"><i>[03]</i><span>What is the RPi Box?</span><u>+</u></button><div class="qa__a"><div><p>The hardware unit shown above: a Raspberry Pi board inside a sloped-deck enclosure, with a touchscreen, green, yellow and red buttons, a power switch and a DC 12V input.</p></div></div></div>
+                <div class="qa reveal"><button class="qa__q" type="button" aria-expanded="false"><i>[04]</i><span>Who builds and maintains the system?</span><u>+</u></button><div class="qa__a"><div><p>The T.U.L.O.N.G. team, dedicated to the safety of the local community through technical innovation and research.</p></div></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═════════ 12 · FOOTER ═════════ -->
+    <footer class="foot">
+        <div class="wrap foot__in">
+            <img class="foot__logo" src="/tulonglogo.png" alt="" onerror="this.style.display='none'">
+            <h2 class="foot__title">Help, right where it&rsquo;s needed.</h2>
+            <p class="foot__sub">Ready to get back to the grid?</p>
+            <a href="/" class="btn btn--solid"><span class="btn__t" data-t="Return to Login Page">Return to Login Page</span></a>
+            <div class="foot__word" aria-hidden="true">T.U.L.O.N.G.</div>
+            <div class="foot__bar">
+                <span>&copy; 2026 T.U.L.O.N.G.</span>
+                <a href="#top" data-scramble><i>[&uarr;]</i><b>Back to top</b></a>
+                <span>Cebu City &middot; <b class="hl">T.U.L.O.N.G.</b> Team</span>
+            </div>
+        </div>
+    </footer>
+</main>
+
+<script src="assets/js/about-us.js"></script>
+<script src="assets/js/rpi-3d.js"></script>
+</body>
+</html>
