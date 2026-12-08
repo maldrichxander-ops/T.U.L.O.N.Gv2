@@ -90,6 +90,8 @@
     <section class="hero" id="top">
         <div class="hero__cover" id="heroCover">
             <video class="hero__video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/about/hero-poster.jpg">
+                <!-- 4K for large or high-density screens; everyone else gets 1080p -->
+                <source src="assets/video/rpi-build-hero-4k.mp4" type="video/mp4" media="(min-width: 2200px), (min-width: 1280px) and (min-resolution: 1.5dppx)">
                 <source src="assets/video/rpi-build-hero.webm" type="video/webm">
                 <source src="assets/video/rpi-build-hero.mp4" type="video/mp4">
             </video>
