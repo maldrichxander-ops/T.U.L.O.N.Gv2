@@ -7,14 +7,14 @@
     <link rel="canonical" href="https://tulong.services/about-us">
     <meta name="description" content="About T.U.L.O.N.G. (Tactical Unit Locator &amp; Operations Network Grid): a real-time grid built to bridge the last-mile gap in community emergency response in Cebu City.">
     <meta name="theme-color" content="#02101D">
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/img/brand/favicon.png">
     <link rel="shortcut icon" href="/favicon.ico">
-    <link rel="apple-touch-icon" href="/tulonglogo.png">
+    <link rel="apple-touch-icon" href="/assets/img/brand/tulonglogo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <!-- fonts unchanged from the original About Us page -->
     <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="preload" as="image" href="assets/img/hero-poster.jpg">
+    <link rel="preload" as="image" href="assets/img/about/hero-poster.jpg">
     <link rel="stylesheet" href="assets/css/about-us.css">
 </head>
 <body class="is-loading">
@@ -22,11 +22,11 @@
 <!-- ═════════ LOADER ═════════ -->
 <div class="loader" id="loader" aria-hidden="true">
     <div class="loader__top">
-        <img class="loader__logo" src="/tulonglogo.png" alt="" onerror="this.style.display='none'">
+        <img class="loader__logo" src="/assets/img/brand/tulonglogo.png" alt="" onerror="this.style.display='none'">
         <span class="loader__count"><span id="loaderCount">000</span><i>%</i></span>
     </div>
     <div class="loader__stage">
-        <img class="loader__box" src="assets/img/rpi-poster.webp" alt="">
+        <img class="loader__box" src="assets/img/about/rpi-poster.webp" alt="">
         <div class="loader__words" id="loaderWords"></div>
     </div>
     <div class="loader__bottom"><span>[ T.U.L.O.N.G. ]</span><span>Cebu City</span></div>
@@ -35,7 +35,7 @@
 
 <div class="progress" id="progress"></div>
 <div class="glow" id="glow"></div>
-<img class="bg-img" src="/background.jpg" alt="" onerror="this.style.display='none'">
+<img class="bg-img" src="/assets/img/backgrounds/background.jpg" alt="" onerror="this.style.display='none'">
 <div class="bg-overlay"></div>
 <div class="cursor" id="cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg><span>Play Full Video <i>[00:24]</i></span></div>
 
@@ -43,7 +43,7 @@
 <header class="hdr" id="hdr">
     <div class="hdr__in">
         <a class="hdr__brand" href="/" aria-label="T.U.L.O.N.G. home">
-            <img src="/tulonglogo.png" alt="T.U.L.O.N.G. Logo" onerror="this.style.display='none'">
+            <img src="/assets/img/brand/tulonglogo.png" alt="T.U.L.O.N.G. Logo" onerror="this.style.display='none'">
             <span>T.U.L.O.N.G.</span>
         </a>
         <nav class="hdr__nav" aria-label="Page sections">
@@ -80,7 +80,7 @@
     <div class="vmodal__veil" data-close></div>
     <div class="vmodal__box">
         <button class="vmodal__close" data-close><i>[X]</i><b>Close</b></button>
-        <video id="vmodalVideo" playsinline controls preload="none" poster="assets/img/hero-poster.jpg"></video>
+        <video id="vmodalVideo" playsinline controls preload="none" poster="assets/img/about/hero-poster.jpg"></video>
         <p class="vmodal__cap"><span>[ Build log ]</span> RPi Box assembly &mdash; a made-up walkthrough of how the unit comes together.</p>
     </div>
 </div>
@@ -89,7 +89,7 @@
     <!-- ═════════ 1 · HERO (video) ═════════ -->
     <section class="hero" id="top">
         <div class="hero__cover" id="heroCover">
-            <video class="hero__video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/hero-poster.jpg">
+            <video class="hero__video" id="heroVideo" autoplay muted loop playsinline preload="auto" poster="assets/img/about/hero-poster.jpg">
                 <source src="assets/video/rpi-build-hero.webm" type="video/webm">
                 <source src="assets/video/rpi-build-hero.mp4" type="video/mp4">
             </video>
@@ -138,7 +138,7 @@
                 <div class="stage-floor"><i></i><i></i><i></i></div>
                 <div class="stage-hud"><span class="stage-tag"><span id="tagtxt">Assembled</span></span><b></b><b></b><b></b><b></b></div>
                 <div class="stage-load">Loading 3D model</div>
-                <img class="stage-poster" alt="T.U.L.O.N.G. RPi Box" decoding="async" src="assets/img/rpi-poster.webp">
+                <img class="stage-poster" alt="T.U.L.O.N.G. RPi Box" decoding="async" src="assets/img/about/rpi-poster.webp">
                 <iframe id="rpi3d" title="T.U.L.O.N.G. RPi Box 3D model" tabindex="-1" allowtransparency="true" scrolling="no"></iframe>
 
                 <!-- hotspots -->
@@ -321,9 +321,9 @@
                 <h2 class="t-xl split">Made <em>layer by layer</em></h2>
             </header>
             <div class="gal__grid">
-                <figure class="gal__item reveal" data-par="40"><div class="gal__img"><img src="assets/img/build-01.jpg" alt="Base plate with M3 base screws" loading="lazy" width="900" height="1100"></div><figcaption><i>[01]</i> Base plate</figcaption></figure>
-                <figure class="gal__item gal__item--mid reveal" style="--d:.1s" data-par="-30"><div class="gal__img"><img src="assets/img/build-02.jpg" alt="Raspberry Pi board seated on the base plate" loading="lazy" width="900" height="1100"></div><figcaption><i>[02]</i> Raspberry Pi board</figcaption></figure>
-                <figure class="gal__item reveal" style="--d:.2s" data-par="30"><div class="gal__img"><img src="assets/img/build-03.jpg" alt="Finished RPi Box with touchscreen and three buttons" loading="lazy" width="900" height="1100"></div><figcaption><i>[03]</i> Ready for the grid</figcaption></figure>
+                <figure class="gal__item reveal" data-par="40"><div class="gal__img"><img src="assets/img/about/build-01.jpg" alt="Base plate with M3 base screws" loading="lazy" width="900" height="1100"></div><figcaption><i>[01]</i> Base plate</figcaption></figure>
+                <figure class="gal__item gal__item--mid reveal" style="--d:.1s" data-par="-30"><div class="gal__img"><img src="assets/img/about/build-02.jpg" alt="Raspberry Pi board seated on the base plate" loading="lazy" width="900" height="1100"></div><figcaption><i>[02]</i> Raspberry Pi board</figcaption></figure>
+                <figure class="gal__item reveal" style="--d:.2s" data-par="30"><div class="gal__img"><img src="assets/img/about/build-03.jpg" alt="Finished RPi Box with touchscreen and three buttons" loading="lazy" width="900" height="1100"></div><figcaption><i>[03]</i> Ready for the grid</figcaption></figure>
             </div>
         </div>
     </section>
@@ -338,23 +338,23 @@
                 <p class="sec-sub reveal" style="--d:.15s">The people working together to keep the last mile connected.</p>
             </header>
 
-            <!-- Photos: member0.jpg ... member9.jpg in the site root (same folder as index.html) -->
+            <!-- Photos: member0.jpg ... member9.jpg in assets/img/team/ -->
             <div class="guide">
                 <div class="rule-label reveal">Guided By</div>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member0.jpg" alt="TULONG team member 0" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member0.jpg" alt="TULONG team member 0" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
             </div>
 
             <div class="rule-label plain team-label reveal">The Team</div>
             <div class="gallery">
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member1.jpg" alt="TULONG team member 1" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member2.jpg" alt="TULONG team member 2" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member3.jpg" alt="TULONG team member 3" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member4.jpg" alt="TULONG team member 4" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member5.jpg" alt="TULONG team member 5" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member6.jpg" alt="TULONG team member 6" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member7.jpg" alt="TULONG team member 7" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member8.jpg" alt="TULONG team member 8" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
-                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/member9.jpg" alt="TULONG team member 9" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member1.jpg" alt="TULONG team member 1" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member2.jpg" alt="TULONG team member 2" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member3.jpg" alt="TULONG team member 3" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member4.jpg" alt="TULONG team member 4" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member5.jpg" alt="TULONG team member 5" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member6.jpg" alt="TULONG team member 6" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member7.jpg" alt="TULONG team member 7" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member8.jpg" alt="TULONG team member 8" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
+                <figure class="member reveal" tabindex="0"><div class="float"><div class="photo"><img src="/assets/img/team/member9.jpg" alt="TULONG team member 9" loading="lazy" onerror="this.parentNode.classList.add('noimg');this.remove()"><span class="sheen"></span></div></div></figure>
             </div>
         </div>
     </section>
@@ -378,7 +378,7 @@
     <!-- ═════════ 12 · FOOTER ═════════ -->
     <footer class="foot">
         <div class="wrap foot__in">
-            <img class="foot__logo" src="/tulonglogo.png" alt="" onerror="this.style.display='none'">
+            <img class="foot__logo" src="/assets/img/brand/tulonglogo.png" alt="" onerror="this.style.display='none'">
             <h2 class="foot__title">Help, right where it&rsquo;s needed.</h2>
             <p class="foot__sub">Ready to get back to the grid?</p>
             <a href="/" class="btn btn--solid"><span class="btn__t" data-t="Return to Login Page">Return to Login Page</span></a>

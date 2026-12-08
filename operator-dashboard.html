@@ -8,7 +8,7 @@
 <!-- PAGE PROTECTION: page stays hidden until auth-guard.js confirms the sign-in and role -->
 <style id="guard-prehide">html{visibility:hidden;}</style>
 <script type="module">
-  import { protectPage } from "/auth-guard.js";
+  import { protectPage } from "/assets/js/auth-guard.js";
   protectPage({ role: "operator" });
 </script>
 
@@ -23,7 +23,7 @@
 <meta property="og:site_name" content="T.U.L.O.N.G.">
 <meta property="og:title" content="T.U.L.O.N.G. — Operator Dashboard">
 <meta property="og:description" content="Real-time data for faster, coordinated last-mile emergency response.">
-<meta property="og:image" content="https://tulong.services/tulonglogo.png">
+<meta property="og:image" content="https://tulong.services/assets/img/brand/tulonglogo.png">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
 <meta property="og:image:alt" content="T.U.L.O.N.G. shield logo">
@@ -31,12 +31,12 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="T.U.L.O.N.G. — Operator Dashboard">
 <meta name="twitter:description" content="Real-time data for faster, coordinated last-mile emergency response.">
-<meta name="twitter:image" content="https://tulong.services/tulonglogo.png">
+<meta name="twitter:image" content="https://tulong.services/assets/img/brand/tulonglogo.png">
 <meta name="twitter:image:alt" content="T.U.L.O.N.G. shield logo">
 
 <!-- Favicon -->
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" href="tulonglogo.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/brand/tulonglogo.png">
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -814,7 +814,7 @@ onAuthStateChanged(auth, async user => {
 <!-- HEADER -->
 <header class="header">
     <div class="header-left">
-        <img src="tulonglogo.png" style="height:38px;" onerror="this.style.display='none'"/>
+        <img src="assets/img/brand/tulonglogo.png" style="height:38px;" onerror="this.style.display='none'"/>
         <div class="logo-badge">T.U.L.O.N.G.</div>
         <div class="header-title">Operator <span>Dashboard</span></div>
     </div>
@@ -1229,9 +1229,9 @@ mapOverlay.addTo(map);
 })();
 
 // Station icons: BFP = red-orange border, Volunteer = blue border, Ambulance / rescue = green border
-const fireIcon = L.icon({ iconUrl:"fireStation1.png", iconSize:[28,28], className:"st-icon st-bfp" });
-const volIcon  = L.icon({ iconUrl:"volunteerStation1.png", iconSize:[28,28], className:"st-icon st-vol" });
-const ambIcon  = L.icon({ iconUrl:"AMBULANCE.png", iconSize:[28,28], className:"st-icon st-amb" });
+const fireIcon = L.icon({ iconUrl:"assets/img/map/fireStation1.png", iconSize:[28,28], className:"st-icon st-bfp" });
+const volIcon  = L.icon({ iconUrl:"assets/img/map/volunteerStation1.png", iconSize:[28,28], className:"st-icon st-vol" });
+const ambIcon  = L.icon({ iconUrl:"assets/img/map/AMBULANCE.png", iconSize:[28,28], className:"st-icon st-amb" });
 
 // ══════════════════════════════════════════════════════
 // FIRE STATIONS DATA
@@ -1623,7 +1623,7 @@ function setOffline(unit, reason) {
 function updateUnitMarker(id, s) {
     const color    = STATUS_COLOR[unitStatus(s)];
     const lbl      = STATUS_TEXT[unitStatus(s)];
-    const img      = s.type === 'firetruck' ? 'firetruck.png' : 'AMBULANCE.png';
+    const img      = s.type === 'firetruck' ? 'assets/img/map/firetruck.png' : 'assets/img/map/AMBULANCE.png';
     const pinColor = s.type === 'firetruck' ? '#ff4d4d' : '#3d6fa8';
     const icon = L.divIcon({ className:'', iconSize:[44,70], iconAnchor:[22,70],
         html:`<div style="text-align:center;width:44px;">
@@ -1758,7 +1758,7 @@ const notifier = (function () {
     }
     function system(title, body, tag) {
         if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
-        try { const n = new Notification(title, { body, tag, icon: 'tulonglogo.png' }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) {}
+        try { const n = new Notification(title, { body, tag, icon: 'assets/img/brand/tulonglogo.png' }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) {}
     }
     function card(id, kind, data) {
         const box = document.getElementById('alert-container');
@@ -3206,7 +3206,7 @@ button, input, select, textarea{ font-family: inherit; }
         <section class="help-pane on" id="hp-overview">
           <h3>Welcome, Operator</h3>
           <p class="help-lead">T.U.L.O.N.G. &mdash; Tactical Unit Locator &amp; Network Grid. This dashboard shows you the live map, your vehicle, and every emergency the dispatcher logs.</p>
-          <img class="help-img" src="guide-op-layout.png" alt="Operator dashboard layout: map, status ribbon, and the right-hand panel of Units, Events and Stations"/>
+          <img class="help-img" src="assets/img/guide/guide-op-layout.jpg" alt="Operator dashboard layout: map, status ribbon, and the right-hand panel of Units, Events and Stations"/>
           <div class="help-img-cap">The operator dashboard layout</div>
           <h4>What you can do here</h4>
           <ul>
@@ -3227,7 +3227,7 @@ button, input, select, textarea{ font-family: inherit; }
         <section class="help-pane" id="hp-dispatch">
           <h3>Dispatch Calls</h3>
           <p class="help-lead">When the admin sends your unit to an emergency, a full-screen alert appears and an alarm sounds.</p>
-          <img class="help-img" src="guide-op-dispatch.png" alt="Dispatch alert screen: incident type, address, distance and unit ID with a siren and RESPOND prompt"/>
+          <img class="help-img" src="assets/img/guide/guide-op-dispatch.png" alt="Dispatch alert screen: incident type, address, distance and unit ID with a siren and RESPOND prompt"/>
           <div class="help-img-cap">What you see when the admin calls your unit</div>
           <h4>What you will see and hear</h4>
           <ul>
@@ -3248,7 +3248,7 @@ button, input, select, textarea{ font-family: inherit; }
         <section class="help-pane" id="hp-vehicle">
           <h3>My Vehicle &amp; Status</h3>
           <p class="help-lead">The <b>My Vehicle</b> card in the side panel shows your unit&rsquo;s details and current status.</p>
-          <img class="help-img" src="guide-op-status.png" alt="My Vehicle card showing unit status, mapped to the ESP32 device's STANDBY, RESPONDING and ARRIVED buttons"/>
+          <img class="help-img" src="assets/img/guide/guide-op-status.png" alt="My Vehicle card showing unit status, mapped to the ESP32 device's STANDBY, RESPONDING and ARRIVED buttons"/>
           <div class="help-img-cap">Unit status &mdash; set by the physical buttons on your ESP32 device</div>
           <table class="help-table">
             <tr><th>Item</th><th>Meaning</th></tr>
@@ -3291,7 +3291,7 @@ button, input, select, textarea{ font-family: inherit; }
 
         <section class="help-pane" id="hp-panel">
           <h3>Side Panel &amp; Counters</h3>
-          <img class="help-img" src="guide-op-panel.png" alt="Side panel toggle and GPS location-sharing bar"/>
+          <img class="help-img" src="assets/img/guide/guide-op-panel.jpg" alt="Side panel toggle and GPS location-sharing bar"/>
           <div class="help-img-cap">The floating panel toggle and the location-sharing bar</div>
           <ul>
             <li><b>Status ribbon</b> (top): counts of online firetrucks and ambulances, active fire and medical incidents, and stations.</li>

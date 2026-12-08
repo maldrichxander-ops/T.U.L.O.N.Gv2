@@ -8,7 +8,7 @@
 <!-- PAGE PROTECTION: page stays hidden until auth-guard.js confirms the sign-in and role -->
 <style id="guard-prehide">html{visibility:hidden;}</style>
 <script type="module">
-  import { protectPage } from "/auth-guard.js";
+  import { protectPage } from "/assets/js/auth-guard.js";
   protectPage({ role: "admin" });
 </script>
 
@@ -23,7 +23,7 @@
 <meta property="og:site_name" content="T.U.L.O.N.G.">
 <meta property="og:title" content="T.U.L.O.N.G. Dispatch Dashboard">
 <meta property="og:description" content="Real-time data for faster, coordinated last-mile emergency response.">
-<meta property="og:image" content="https://tulong.services/tulonglogo.png">
+<meta property="og:image" content="https://tulong.services/assets/img/brand/tulonglogo.png">
 <meta property="og:image:width" content="1920">
 <meta property="og:image:height" content="1080">
 <meta property="og:image:alt" content="T.U.L.O.N.G. shield logo">
@@ -31,12 +31,12 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="T.U.L.O.N.G. Dispatch Dashboard">
 <meta name="twitter:description" content="Real-time data for faster, coordinated last-mile emergency response.">
-<meta name="twitter:image" content="https://tulong.services/tulonglogo.png">
+<meta name="twitter:image" content="https://tulong.services/assets/img/brand/tulonglogo.png">
 <meta name="twitter:image:alt" content="T.U.L.O.N.G. shield logo">
 
 <!-- Favicon -->
-<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-<link rel="apple-touch-icon" href="tulonglogo.png">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/img/brand/favicon.png">
+<link rel="apple-touch-icon" href="assets/img/brand/tulonglogo.png">
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css"/>
@@ -302,7 +302,7 @@ window.fsArchiveDoc     = (id) => doc(db, 'incidentArchive', id);
 
 <!-- HEADER -->
 <div class="header-container">
-    <img src="tulonglogo.png" style="height:45px;" onerror="this.style.display='none'"/>
+    <img src="assets/img/brand/tulonglogo.png" style="height:45px;" onerror="this.style.display='none'"/>
     <div class="brand-badge">T.U.L.O.N.G.</div>
     <h2 style="flex:1; font-size:18px; margin:0; letter-spacing:1px;">Tactical Unit Locator &amp; Network Grid</h2>
     <button class="help-btn" id="help-open" type="button" onclick="openHelp()" title="How to use T.U.L.O.N.G. (manual)" aria-label="Open user manual">?</button>
@@ -483,9 +483,9 @@ L.Control.geocoder({
     } else alert("Search result is outside the T.U.L.O.N.G. coverage area.");
 }).addTo(map);
 
-const fireIcon      = L.icon({ iconUrl:"fireStation1.png",      iconSize:[30,30], className:"st-icon st-bfp" });
-const volunteerIcon = L.icon({ iconUrl:"volunteerStation1.png",  iconSize:[30,30], className:"st-icon st-vol" });
-const ambulanceIcon = L.icon({ iconUrl:"AMBULANCE.png",          iconSize:[30,30], className:"st-icon st-amb" });
+const fireIcon      = L.icon({ iconUrl:"assets/img/map/fireStation1.png",      iconSize:[30,30], className:"st-icon st-bfp" });
+const volunteerIcon = L.icon({ iconUrl:"assets/img/map/volunteerStation1.png",  iconSize:[30,30], className:"st-icon st-vol" });
+const ambulanceIcon = L.icon({ iconUrl:"assets/img/map/AMBULANCE.png",          iconSize:[30,30], className:"st-icon st-amb" });
 
 // ============================================================
 // INCIDENT SYSTEM — backed by Firestore 'incidents' collection.
@@ -960,7 +960,7 @@ const notifier = (function () {
     }
     function system(title, body, tag) {
         if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
-        try { const n = new Notification(title, { body, tag, icon: 'tulonglogo.png' }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) {}
+        try { const n = new Notification(title, { body, tag, icon: 'assets/img/brand/tulonglogo.png' }); n.onclick = () => { window.focus(); n.close(); }; } catch (e) {}
     }
     function card(id, kind, data) {
         const box = document.getElementById('alert-container');
@@ -1428,7 +1428,7 @@ function updateUnitMarker(id, s) {
     // STANDBY = green (#27ae60), ARRIVED = red (#ff4d4d), RESPONDING = orange (#f0883e)
     const color      = STATUS_COLOR[unitStatus(s)];
     const lbl        = STATUS_TEXT[unitStatus(s)];
-    const img        = s.type==='firetruck' ? 'firetruck.png' : 'AMBULANCE.png';
+    const img        = s.type==='firetruck' ? 'assets/img/map/firetruck.png' : 'assets/img/map/AMBULANCE.png';
     const sz         = s.type==='firetruck' ? 25 : 35;
     // Vehicle type pin: FIRETRUCK = red pin, AMBULANCE = blue pin
     const pinColor = s.type==='firetruck' ? '#ff4d4d' : '#3d6fa8';
@@ -2960,7 +2960,7 @@ button, input, select, textarea{ font-family: inherit; }
           <h3>What is T.U.L.O.N.G.?</h3>
           <p class="help-lead">Tactical Unit Locator &amp; Network Grid &mdash; a real-time map for dispatching fire trucks and ambulances in Cebu and Mactan.</p>
           <p>The admin dashboard is the control center. From here you can log emergencies on the map, watch registered vehicles (ESP32 units) move live, send a unit to an incident, talk to units through the terminal, register new vehicles and operator accounts, and export end-of-day reports.</p>
-          <img class="help-img" src="guide-admin-layout.jpg" alt="Admin dashboard layout: sidebar, map, live tracking panel and command terminal"/>
+          <img class="help-img" src="assets/img/guide/guide-admin-layout.jpg" alt="Admin dashboard layout: sidebar, map, live tracking panel and command terminal"/>
           <div class="help-img-cap">The main areas of the admin dispatch screen</div>
           <h4>Screen layout</h4>
           <ul>
@@ -2983,7 +2983,7 @@ button, input, select, textarea{ font-family: inherit; }
         <section class="help-pane" id="hp-report">
           <h3>Reporting an Emergency</h3>
           <p class="help-lead">Put a new incident on the map. It appears instantly for every admin and operator.</p>
-          <img class="help-img" src="guide-admin-report.jpg" alt="Three steps to report an emergency: press Report Emergency, click the map location, pick Fire or Medical"/>
+          <img class="help-img" src="assets/img/guide/guide-admin-report.jpg" alt="Three steps to report an emergency: press Report Emergency, click the map location, pick Fire or Medical"/>
           <div class="help-img-cap">Three clicks put a new incident on the map</div>
           <ol>
             <li>Press <b>Report Emergency</b> in the sidebar. The button turns yellow and the cursor becomes a crosshair.</li>
@@ -3021,7 +3021,7 @@ button, input, select, textarea{ font-family: inherit; }
         <section class="help-pane" id="hp-dispatch">
           <h3>Nearby Units &amp; Dispatch</h3>
           <p class="help-lead">Find the closest online vehicles and send them to an incident.</p>
-          <img class="help-img" src="guide-admin-dispatch.jpg" alt="Nearby Units and Dispatch panel with search radius, Respond buttons and Respond Nearest Unit"/>
+          <img class="help-img" src="assets/img/guide/guide-admin-dispatch.jpg" alt="Nearby Units and Dispatch panel with search radius, Respond buttons and Respond Nearest Unit"/>
           <div class="help-img-cap">Send the closest available vehicle to an incident</div>
           <ol>
             <li>Click an incident, then <b>Nearby Units &amp; Dispatch</b> (it also opens automatically for incidents you just created).</li>
@@ -3092,7 +3092,7 @@ button, input, select, textarea{ font-family: inherit; }
         <section class="help-pane" id="hp-reports">
           <h3>Reports &amp; History</h3>
           <p class="help-lead">Export incidents to Excel and keep a permanent archive.</p>
-          <img class="help-img" src="guide-admin-reports.png" alt="Reports and history flow: Resolve and Save, Export EOD Report, Report History"/>
+          <img class="help-img" src="assets/img/guide/guide-admin-reports.png" alt="Reports and history flow: Resolve and Save, Export EOD Report, Report History"/>
           <div class="help-img-cap">How incidents move from the map to your records</div>
           <table class="help-table">
             <tr><th>Button</th><th>What it does</th></tr>
